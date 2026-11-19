@@ -19,11 +19,11 @@ public class SystemController {
                         new Module("recruitment", "招新与社员", "READY", "招新条件维护、入社申请、审核、撤回与数据库成员关系"),
                         new Module("registration", "活动报名", "READY", "账号绑定报名、取消、截止及名额约束、负责人名单与站内通知"),
                         new Module("recommendation", "兴趣推荐", "READY", "自由文本兴趣与社团向量排序接口已实现；需配置 Embedding，仅过滤招新开关，不自动判断文字资格或课表冲突"),
-                        new Module("assistant", "活动策划", "PLANNED", "业务工具查询、草稿生成与人工确认"),
-                        new Module("agent", "ReAct / MCP / DAG", "PLANNED", "核心业务稳定后逐项接入"),
+                        new Module("assistant", "活动策划", "READY", "负责人生成策划文案，补齐时间地点名额并人工确认后保存草稿；发布仍是独立动作"),
+                        new Module("agent", "工具查询", "READY", "受限只读 ReAct：6 个白名单工具、最多 3 次调用；未接入外部 MCP 与 DAG 编排"),
                         new Module("notifications", "站内通知", "READY", "审核、报名及取消通知入库；账号隔离、分页与已读状态"),
                         new Module("finance", "经费台账", "READY", "活动预算、支出防重、作废留痕与社团汇总；不含支付或多级审批"),
-                        new Module("favorites", "账号收藏", "READY", "账号绑定收藏、重复收藏幂等；前端收藏页面尚未接入")));
+                        new Module("favorites", "账号收藏", "READY", "账号绑定收藏、重复收藏幂等，收藏页与社团列表联动")));
     }
 
     public record Module(String key, String name, String status, String description) {}

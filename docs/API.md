@@ -60,6 +60,7 @@
 | POST | `/api/ai/plans` | 所属负责人输入 clubId/requirement，仅生成策划文案，不保存活动 |
 | GET | `/api/ai/conversations` | 当前账号最近 50 个会话编号 |
 | GET | `/api/ai/conversations/{id}` | 本人会话历史、引用与工具观察，并重新检查引用权限 |
+| DELETE | `/api/ai/conversations/{id}` | 仅本人可删，删除该会话全部问答与引用并清缓存；他人返回 404，重复删除 404 |
 
 问答请求：
 
