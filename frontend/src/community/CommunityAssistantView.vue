@@ -45,6 +45,5 @@ const panel = ref<'chat' | 'recommendations'>('chat');
       <RouterLink v-else to="/clubs?recruiting=true" class="community-feature-link"><span class="community-feature-icon"><CommunityIcon name="join" /></span><div><strong>查看招新条件</strong><p>先了解，再申请</p></div><CommunityIcon name="chevron" /></RouterLink>
     </section>
     <p v-if="businessMode && business.user?.role === 'MANAGER'" class="community-section-description">需要策划活动？前往<RouterLink to="/manage/activities">活动管理</RouterLink>生成参考并人工确认草稿。</p>
-    <p class="community-list-disclosure">虚构测试资料 · {{ publicPreview ? '纯前端原型，非真实报名' : '问答需要校园服务与 AI 服务运行' }}</p>
   </div>
 </template>

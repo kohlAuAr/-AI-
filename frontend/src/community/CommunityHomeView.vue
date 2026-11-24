@@ -24,6 +24,5 @@ onMounted(refreshActivities); watch(() => business.user?.id, refreshActivities);
         <template v-else><RouterLink v-for="activity in upcoming" :key="activity.id" :to="'/activities/' + activity.id" class="paismart-home-event"><span class="paismart-event-date"><strong>{{ activity.date.slice(3) }}</strong>{{ activity.date.slice(0, 2) }} 月</span><div><h3>{{ activity.title }}</h3><p>{{ activity.time }} · {{ activity.location }}</p><p>{{ activity.club || '社团活动' }}</p><small>{{ activity.closed ? '报名截止' : activity.full ? '名额已满' : '开放报名' }}</small></div></RouterLink><div v-if="!upcoming.length" class="community-list-message"><CommunityIcon name="calendar" /><h3>暂无即将开始的活动</h3><p>社团发布新活动后会显示在这里。</p></div></template>
       </section>
     </div>
-    <p class="community-list-disclosure">{{ businessMode ? '本地开发 · 社团和活动来自数据库，所有资料均为虚构。' : '交互原型 · 虚构数据 · 非真实报名。' }}</p>
   </div>
 </template>

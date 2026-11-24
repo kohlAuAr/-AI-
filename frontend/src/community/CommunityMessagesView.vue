@@ -22,6 +22,5 @@ function time(value: string) { return new Date(value).toLocaleString('zh-CN', { 
       </article>
       <div v-if="!inbox.error && (inbox.page > 0 || inbox.hasMore)" class="community-message-pagination"><button type="button" class="community-text-button" :disabled="!inbox.page || inbox.loading || inbox.saving" @click="refreshNotifications(inbox.page - 1)">上一页</button><span>第 {{ inbox.page + 1 }} 页</span><button type="button" class="community-text-button" :disabled="!inbox.hasMore || inbox.loading || inbox.saving" @click="refreshNotifications(inbox.page + 1)">下一页</button></div>
     </template>
-    <p class="community-list-disclosure">仅记录功能接入后的业务通知。历史消息保留当时结果，当前状态以相关记录为准。</p>
   </section>
 </template>

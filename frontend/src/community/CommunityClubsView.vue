@@ -22,6 +22,7 @@ const matches = computed(() => clubCatalog.value.filter(club => (!recruitment.va
     <div class="community-category-tabs" role="group" aria-label="类别筛选"><button v-for="item in categories" :key="item" type="button" :aria-pressed="category === item" :class="{ active: category === item }" @click="category = item">{{ item }}</button></div>
     <section class="community-list" aria-labelledby="community-list-title" :aria-busy="businessMode && business.loading">
       <div class="community-list-heading community-club-list-heading"><h2 id="community-list-title">{{ category === '全部' ? recruitment ? '正在招新' : '全部社团' : category }}</h2><label class="community-recruit-filter"><input type="checkbox" :checked="recruitment" @change="setRecruitment(($event.target as HTMLInputElement).checked)" />只看招新中</label><span v-if="!(businessMode && (business.error || business.loading))" role="status" aria-live="polite">共 {{ matches.length }} 个</span></div>
+      <p v-if="!businessMode" class="community-list-disclosure">虚构社团资料 · 非真实报名，收藏仅保存在当前浏览器</p>
       <div v-if="businessMode && business.error" class="community-list-message" role="alert"><h3>社团暂时加载失败</h3><p>{{ business.error }}</p><button type="button" @click="refreshBusiness">重新加载</button></div>
       <p v-else-if="businessMode && business.loading" class="community-list-loading" role="status">正在加载社团…</p>
       <template v-else>
@@ -35,6 +36,5 @@ const matches = computed(() => clubCatalog.value.filter(club => (!recruitment.va
         <div v-if="!matches.length" class="community-list-message"><h3>没有找到匹配的社团</h3><p>换个关键词，或清除筛选再试试。</p><button type="button" @click="keyword = ''; category = '全部'; setRecruitment(false)">清除筛选</button></div>
       </template>
     </section>
-    <p class="community-list-disclosure">{{ businessMode ? '虚构社团资料 · 入社申请保存在本地数据库' : '虚构社团资料 · 非真实报名' }}<br />{{ businessMode ? '收藏保存在当前账号' : '收藏仅保存在当前浏览器' }}</p>
   </div>
 </template>
