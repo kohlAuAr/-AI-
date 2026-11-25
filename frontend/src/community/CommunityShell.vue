@@ -10,6 +10,8 @@ import SystemShell from '../views/SystemShell.vue';
 import { publicPreview } from '../prototype/public';
 import './community-secondary.css';
 import './community-banners.css';
+// 设计系统覆盖层必须最后引入，令牌与组件规则统一收敛在这里
+import './design-system.css';
 const unread = computed(() => businessMode ? unreadNotices.value : state.notices.filter(n => !n.read).length);
 useNotificationRefresh();
 const route = useRoute();
