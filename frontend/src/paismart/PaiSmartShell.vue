@@ -16,6 +16,8 @@ import '../community/community.css';
 import '../community/community-secondary.css';
 import '../community/community-banners.css';
 import './campus-pages.css';
+// 设计系统覆盖层放在所有样式之后；App.vue 只挂载本组件，社区壳 CommunityShell 并未使用
+import '../community/design-system.css';
 const route = useRoute(), collapsed = ref(false);
 const navigation = [ { path: '/', label: '发现', icon: 'home' }, { path: '/clubs', label: '社团', icon: 'clubs' }, { path: '/activities', label: '活动', icon: 'calendar' }, { path: '/assistant', label: '助手', icon: 'assistant' }, { path: '/me', label: '我的', icon: 'user' } ];
 const adminLinks = [...(businessMode ? [{ path: '/manage/club', label: '社团设置', icon: 'clubs' }] : []), { path: '/manage', label: '工作概览', icon: 'home' }, { path: '/manage/recruitment', label: '招新审核', icon: 'join' }, { path: '/manage/members', label: '成员管理', icon: 'clubs' }, { path: '/manage/activities', label: '活动管理', icon: 'calendar' }, { path: '/manage/finance', label: '经费台账', icon: 'bookmark' }];
