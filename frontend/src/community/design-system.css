@@ -211,6 +211,16 @@
   overflow: hidden;
 }
 
+/* 首页与助手页本来就不是卡片：保持透明，否则标题会贴在白框角上 */
+.community-app .community-directory.community-discover,
+.community-app .community-directory.community-assistant-page {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
 .community-app .community-side-section {
   background: var(--surface-1);
   border: 0;
@@ -305,7 +315,9 @@
 }
 
 /* ---------- 页面标题：拉开与内容卡的间距，形成“标题 / 内容”两层 ---------- */
+/* 页头与内容共用 24px 内边距：原来 padding 是 0，标题直接贴在卡片边缘 */
 .community-app .community-page-title {
+  padding: 24px 24px 0;
   margin-bottom: var(--sp-4);
 }
 
@@ -343,7 +355,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
   gap: 14px;
-  padding: 0 20px 20px;
+  padding: 0 24px 24px;
 }
 
 .community-app .community-club-row {
@@ -410,7 +422,7 @@
 
 /* 列表标题与网格对齐 */
 .community-app .community-list-heading {
-  padding-inline: 20px;
+  padding-inline: 24px;
 }
 
 @media (max-width: 640px) {
@@ -565,4 +577,64 @@
 /* 兴趣推荐面板与页头左对齐 */
 .community-app .community-assistant-section {
   padding: 0 4px 8px;
+}
+
+/* 首页头部：原来 margin 只有上下，标题贴到内容区左边缘又紧贴横幅，上下都补出来 */
+.community-app .paismart-home-header {
+  padding: 4px 4px 18px;
+  margin: 0;
+}
+
+.community-app .paismart-home-header h1 {
+  font-size: var(--fs-h1);
+  letter-spacing: -0.02em;
+}
+
+.community-app .paismart-home-header > a {
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+
+/* ============================================================================
+   首页：去掉框套框
+   ----------------------------------------------------------------------------
+   原来外层是白面板、内层又是白卡片，两层边框叠在一起，视觉上只是"多了一个矩形"。
+   参照 Vercel / shadcn 仪表盘的作法：一页只保留一层卡，区块之间用标题 + 发丝线分隔，
+   间距拉开到 32px，靠留白和对齐形成层次，而不是靠加框。
+   ========================================================================== */
+
+.community-app .paismart-home-columns {
+  gap: 32px;
+  align-items: start;
+}
+
+.community-app .paismart-home-panel {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 区块标题下加一条发丝线，替代外层卡片的边框 */
+.community-app .paismart-home-panel .community-section-heading {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.community-app .paismart-home-panel .community-section-heading h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg-1);
+  padding-left: 0;
+}
+
+/* 去掉标题前那条短竖线（首页用发丝线分隔，不需要两种装饰） */
+.community-app .paismart-home-panel .community-section-heading h2::before {
+  display: none;
+}
+
+.community-app .paismart-home-club > p {
+  color: var(--fg-2);
 }
