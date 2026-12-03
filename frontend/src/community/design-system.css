@@ -163,3 +163,171 @@
     max-height: 320px;
   }
 }
+
+/* ============================================================================
+   层级与容器（凹凸感）
+   ----------------------------------------------------------------------------
+   问题：所有页面都是「白底 + 白面板 + 1px 浅边框」，没有任何东西看起来浮起来。
+   做法：拉深页面底色 → 面板去掉硬边框改用两级阴影 → 内部条目 hover 抬起 →
+        徽章做成胶囊 → 主按钮带投影。参考的是后台类产品（飞书、Ant Design、
+        Linear）的容器分层方式，不是营销页那套大色块。
+   ========================================================================== */
+
+.community-app {
+  --bg-page: #f3f5f8;
+  --surface-1: #ffffff;
+  --border-soft: rgba(16, 24, 40, 0.07);
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-2: 0 2px 6px rgba(16, 24, 40, 0.05), 0 10px 28px rgba(16, 24, 40, 0.08);
+  --shadow-3: 0 4px 10px rgba(16, 24, 40, 0.06), 0 18px 44px rgba(16, 24, 40, 0.12);
+  --ring: 0 0 0 1px rgba(16, 24, 40, 0.05);
+  --lift: 0 6px 18px rgba(16, 24, 40, 0.10);
+}
+
+/* 画布：底色比面板深一档，白卡才有“浮在上面”的对比 */
+.community-app .paismart-layout { background: var(--bg-page); }
+
+/* 顶栏：半透明 + 毛玻璃 + 一条发丝分割线，滚动时和内容分开 */
+.community-app .paismart-header {
+  background: rgba(243, 245, 248, 0.82);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgba(16, 24, 40, 0.06);
+}
+
+/* 侧边栏：已有阴影，补一圈极淡内描边，边缘更实 */
+.community-app .paismart-sider {
+  box-shadow: var(--shadow-2);
+  outline: 1px solid rgba(16, 24, 40, 0.04);
+  outline-offset: -1px;
+}
+
+/* ---------- 一级容器：整页面板 ---------- */
+.community-app .community-directory,
+.community-app .paismart-home-panel {
+  background: var(--surface-1);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+
+.community-app .community-side-section {
+  background: var(--surface-1);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-1);
+}
+
+/* 详情页面板同样抬起来，和列表页保持同一套语言 */
+.community-app .p-panel {
+  border: 0;
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------- 二级容器：面板里的条目 ---------- */
+.community-app .paismart-home-club,
+.community-app .paismart-home-event {
+  background: var(--surface-1);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.community-app .paismart-home-club:hover,
+.community-app .paismart-home-event:hover {
+  border-color: rgba(16, 24, 40, 0);
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
+/* 列表行：可点区域整体有 hover 反馈，不用换行色也能看出“这一条是一条” */
+.community-app .community-club-row {
+  border-radius: 10px;
+  margin: 0 12px;
+  padding-inline: 12px;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.community-app .community-club-row:hover {
+  background: #f7f9fb;
+  box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.04);
+}
+
+.community-app .community-club-row:hover .community-club-title h3 {
+  color: #3f4bb8;
+}
+
+/* ---------- 徽章：从“有色文字”变成胶囊 ---------- */
+.community-app .community-recruiting {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #e8f5ee;
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+.community-app .community-recruiting.ended {
+  background: #f1f2f5;
+  color: #8a938d;
+}
+
+/* ---------- 按钮：主操作要有重量 ---------- */
+.community-app .community-button {
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.18s ease, transform 0.12s ease, background 0.18s ease;
+}
+
+.community-app .community-button:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); }
+.community-app .community-button.secondary { box-shadow: none; }
+
+.community-app .paismart-header-login {
+  box-shadow: 0 2px 8px rgba(100, 108, 255, 0.28);
+  transition: box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+.community-app .paismart-header-login:hover {
+  box-shadow: 0 6px 18px rgba(100, 108, 255, 0.34);
+  transform: translateY(-1px);
+}
+
+/* ---------- 首页横幅：垫一层阴影，不再和背景贴平 ---------- */
+.community-app .community-banner-stage {
+  box-shadow: var(--shadow-3);
+}
+
+/* ---------- 空状态：虚线框，明确“这里现在是空的” ---------- */
+.community-app .community-list-message {
+  background: #fafbfc;
+  border: 1px dashed rgba(16, 24, 40, 0.12);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* ---------- 页面标题：拉开与内容卡的间距，形成“标题 / 内容”两层 ---------- */
+.community-app .community-page-title {
+  margin-bottom: var(--sp-4);
+}
+
+.community-app .community-page-title h1 {
+  font-size: var(--fs-h1);
+  letter-spacing: -0.02em;
+}
+
+/* 分组标题前加一条短竖线，替掉纯文字分隔 */
+.community-app .community-section-heading h2 {
+  position: relative;
+  padding-left: 12px;
+}
+
+.community-app .community-section-heading h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 15px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: #646cff;
+}
