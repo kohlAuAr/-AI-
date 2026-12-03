@@ -445,3 +445,24 @@
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
+
+/* 助手页：未登录时对话窗口里只有一行说明，却被 min-height:560px 撑成一个大白框，
+   几乎占满屏幕，看起来像个空弹窗。这里让它按内容收缩并居中；登录后仍撑满。 */
+.community-app .paismart-chat-window:has(.paismart-chat-login) {
+  min-height: 0;
+  max-width: 520px;
+  margin: 32px auto;
+  border-radius: 14px;
+  box-shadow: var(--shadow-2);
+}
+
+.community-app .paismart-chat-login {
+  padding: 40px 28px;
+  gap: 12px;
+}
+
+.community-app .paismart-chat-login h2 {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  color: var(--fg-1);
+}
