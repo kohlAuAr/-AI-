@@ -655,3 +655,49 @@
   font-size: 14px;
   color: rgb(255 255 255 / 82%);
 }
+
+/* 我的页：兴趣标签原来只是纯文本，点了没反应。
+   现在做成可点胶囊，空态用虚线提示「点此选择」，都指向资料编辑器。 */
+.community-app .community-interest-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 12px;
+  border: 1px solid rgba(16, 24, 40, 0.1);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--fg-1);
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.community-app .community-interest-chip:hover {
+  border-color: #646cff;
+  color: #4b53c6;
+  background: #f7f8ff;
+}
+
+.community-app .community-interest-chip.is-empty {
+  border-style: dashed;
+  border-color: rgba(16, 24, 40, 0.16);
+  background: transparent;
+  color: var(--fg-3);
+}
+
+.community-app .community-interest-chip.is-empty:hover {
+  border-style: solid;
+  border-color: #646cff;
+  color: #4b53c6;
+  background: #f7f8ff;
+}
+
+.community-app .community-profile-time .community-text-button {
+  font-size: 12.5px;
+  color: var(--fg-3);
+  text-align: left;
+}
+
+.community-app .community-profile-time .community-text-button:hover { color: #4b53c6; }
