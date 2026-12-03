@@ -25,7 +25,7 @@ const matches = computed(() => clubCatalog.value.filter(club => (!recruitment.va
       <p v-if="!businessMode" class="community-list-disclosure">虚构社团资料 · 非真实报名，收藏仅保存在当前浏览器</p>
       <div v-if="businessMode && business.error" class="community-list-message" role="alert"><h3>社团暂时加载失败</h3><p>{{ business.error }}</p><button type="button" @click="refreshBusiness">重新加载</button></div>
       <p v-else-if="businessMode && business.loading" class="community-list-loading" role="status">正在加载社团…</p>
-      <template v-else>
+      <div v-else class="community-club-grid">
         <article v-for="club in matches" :key="club.id" class="community-club-row">
           <RouterLink :to="`/clubs/${club.id}`" class="community-club-link" :aria-label="`查看${club.name}详情`">
             <span class="community-club-cover" :class="`cover-${club.id}`" aria-hidden="true"><CommunityIcon :name="club.id" /></span>
@@ -34,7 +34,7 @@ const matches = computed(() => clubCatalog.value.filter(club => (!recruitment.va
           <button type="button" class="community-save" :disabled="businessMode && (favoriteState.saving || business.loading)" :class="{ saved: favoriteClubIds.includes(club.id) }" :aria-pressed="favoriteClubIds.includes(club.id)" :aria-label="`${favoriteClubIds.includes(club.id) ? '取消收藏' : '收藏'}${club.name}`" @click="toggleClubFavorite(club.id)"><CommunityIcon name="bookmark" /></button>
         </article>
         <div v-if="!matches.length" class="community-list-message"><h3>没有找到匹配的社团</h3><p>换个关键词，或清除筛选再试试。</p><button type="button" @click="keyword = ''; category = '全部'; setRecruitment(false)">清除筛选</button></div>
-      </template>
+      </div>
     </section>
   </div>
 </template>
