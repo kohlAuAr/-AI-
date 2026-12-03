@@ -41,8 +41,8 @@ public class DemoData implements CommandLineRunner {
         seedClub("volunteer", "暖阳志愿者协会", "志愿服务社（示例）", "公益服务", "参与校园环保、图书整理与社区服务，关注持续的小行动。", "公益,服务,环保", true, "有责任心，能够按约定参加活动。", "周日 14:00 · 按活动安排", "学生中心 102");
         seedClub("read", "纸间读书会", "", "文化艺术", "主题阅读、书籍交换与小组讨论，带着问题来交流。", "阅读,文化,表达", false, "本轮招新已结束，下轮开放时可再申请。", "周二 18:30 · 双周一次", "图书馆研讨室");
         if (activities.count() == 0) activities.saveAll(List.of(
-                new Activity(code.getId(), "Python 入门交流（示例）", "示例教室 A101", LocalDateTime.of(2026, 10, 17, 14, 0), 30),
-                new Activity(photo.getId(), "校园摄影分享（示例）", "示例教室 B102", LocalDateTime.of(2026, 10, 18, 15, 0), 25)));
+                new Activity(code.getId(), "Python 入门交流", "实验楼 A101", LocalDateTime.of(2026, 10, 17, 14, 0), 30),
+                new Activity(photo.getId(), "校园摄影分享", "学生中心 204", LocalDateTime.of(2026, 10, 18, 15, 0), 25)));
         seedAccount("student", "林同学", "计算机科学 · 2024级", "STUDENT");
         seedAccount("student2", "陈同学", "数字媒体 · 2025级", "STUDENT");
         seedManager("photo_manager", "摄影社负责人", photo.getId());
@@ -60,7 +60,7 @@ public class DemoData implements CommandLineRunner {
         return clubs.findBySlug(slug).orElseGet(() -> {
             // Preserve old record IDs and their activity references; never overwrite existing business records.
             Club club = clubs.findByName(legacyName).filter(c -> c.isDemo() && c.getSlug() == null)
-                    .orElseGet(() -> new Club(name, category, description, tags, "示例校区"));
+                    .orElseGet(() -> new Club(name, category, description, tags, "主校区"));
             club.configureRecruitment(slug, recruiting, requirements, schedule, place);
             return clubs.save(club);
         });
@@ -76,7 +76,7 @@ public class DemoData implements CommandLineRunner {
         // Bundled fictional campus artwork; existing banner records are never overwritten.
         byte[] image;
         try (var input = new ClassPathResource("demo-banners/" + illustration + "-editorial.jpg").getInputStream()) { image = input.readAllBytes(); }
-        Banner banner = new Banner(new BannerController.BannerRequest(title + "（示例）", type, targetId, order, null, null), image, "image/jpeg", admin);
+        Banner banner = new Banner(new BannerController.BannerRequest(title, type, targetId, order, null, null), image, "image/jpeg", admin);
         banner.setEnabled(true, admin); banners.save(banner);
     }
 }

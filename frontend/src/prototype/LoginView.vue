@@ -50,7 +50,8 @@ async function submit() {
         </fieldset>
         <button class="p-button full" :disabled="busy">{{ busy ? (registering ? '正在注册…' : '正在登录…') : (registering ? '创建学生账号' : '登录') }}</button>
       </form>
-      <details v-if="business.demoAccounts && !registering" class="community-demo-accounts"><summary>查看本地演示账号</summary><dl><dt>学生账号</dt><dd>student / student2</dd><dt>摄影社负责人</dt><dd>photo_manager</dd><dt>程序设计协会负责人</dt><dd>code_manager</dd><dt>平台管理员</dt><dd>platform_admin</dd><dt>演示密码</dt><dd>CampusDemo123!</dd></dl><p>账号与资料均为虚构，仅在 demo 配置下创建。正式部署不得启用公开演示账号。</p></details>
+      <details v-if="business.demoAccounts && !registering" class="community-demo-accounts"><summary>演示账号</summary><dl><dt>学生</dt><dd>student / student2</dd><dt>摄影社负责人</dt><dd>photo_manager</dd><dt>程序设计协会负责人</dt><dd>code_manager</dd><dt>平台管理员</dt><dd>platform_admin</dd><dt>密码</dt><dd>CampusDemo123!</dd></dl></details>
+      
       <p class="p-small p-top-gap">找回密码与学校统一身份认证暂未开放。</p>
     </NCard>
     <section v-else class="p-panel"><h2>纯前端原型没有登录服务</h2><p>请启动正常开发模式体验真实登录；此模式仍只展示浏览器模拟数据。</p><RouterLink to="/clubs" class="p-button secondary">返回社团列表</RouterLink></section>

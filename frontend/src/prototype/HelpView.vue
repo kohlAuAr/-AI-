@@ -3,7 +3,7 @@ import { publicPreview } from './public';
 import { businessMode } from './business';
 </script>
 <template>
-  <div class="p-page-heading"><h1>使用说明</h1><p>{{ businessMode ? '本地校园社团系统，账号与资料均为虚构测试数据。' : '响应式交互原型，记录仅保存在当前浏览器。' }}</p></div>
+  <div class="p-page-heading"><h1>使用说明</h1><p>{{ businessMode ? '校园社团与活动管理平台，按角色区分学生、社团负责人和平台管理员。' : '响应式交互原型，记录仅保存在当前浏览器。' }}</p></div>
   <section class="p-panel"><h2>学生怎么使用</h2><ol class="p-guide-list"><li v-if="businessMode">在登录页注册学生账号，再登录；进入“我的”编辑姓名、专业、兴趣和空闲时间。</li><li>在社团列表搜索、筛选，查看介绍和招新条件。</li><li>进入社团详情，填写加入理由并确认提交。</li><li>在“我的”查看申请结果、已加入社团和活动报名。</li><li>从活动列表进入详情，确认报名，必要时取消。</li><li>从顶部消息入口查看审核和报名通知。</li></ol><RouterLink to="/clubs" class="p-button">浏览社团</RouterLink></section>
   <section class="p-panel"><h2>负责人怎么使用</h2><ol class="p-guide-list"><li>{{ businessMode ? '使用负责人账号登录，权限由后端核验。' : '进入负责人演示工作台，选择要管理的社团。' }}</li><li>查看入社申请，通过或拒绝并填写意见。</li><li>通过申请后，在成员管理中核对成员名单。</li><li>新建活动草稿，检查内容后确认发布。</li><li>活动发布后查看学生报名名单。</li></ol><RouterLink :to="businessMode ? '/login' : '/manage'" class="p-button secondary">{{ businessMode ? '打开登录页' : '体验负责人工作台' }}</RouterLink></section>
   <section class="p-panel"><h2>数据与功能边界</h2>

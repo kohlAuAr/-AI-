@@ -42,7 +42,7 @@ async function signOut() { try { await logout(); toast('已退出登录'); } cat
       <div class="community-app paismart-campus" :class="{ 'paismart-auth-page': route.path === '/login', 'paismart-chat-page': route.path === '/assistant' || route.path === '/system/chat' }">
         <nav v-if="manager" class="community-workspace-nav" aria-label="负责人导航"><RouterLink v-for="item in adminLinks" :key="item.path" :to="item.path" :class="{ current: route.path === item.path }" :aria-current="route.path === item.path ? 'page' : undefined">{{ item.label }}</RouterLink></nav>
         <SystemShell v-if="route.path.startsWith('/system')" /><div v-else class="paismart-route-content" :class="{ 'community-secondary-page': secondary }"><RouterView /></div>
-        <footer class="community-page-footer"><RouterLink to="/guide">使用说明</RouterLink><RouterLink v-if="!publicPreview" to="/system">开发联调</RouterLink><span>{{ businessMode ? '本地演示 · 虚构资料' : '交互原型 · 非真实报名' }}</span></footer>
+        <footer class="community-page-footer"><RouterLink to="/guide">使用说明</RouterLink><span v-if="!businessMode">交互原型 · 非真实报名</span></footer>
       </div>
     </AdminLayout>
     <nav class="community-bottom-nav paismart-mobile-nav" aria-label="手机底部导航"><RouterLink v-for="item in navigation" :key="item.path" :to="item.path" :class="{ current: item.path === '/' ? route.path === '/' : route.path.startsWith(item.path) }" :aria-current="(item.path === '/' ? route.path === '/' : route.path.startsWith(item.path)) ? 'page' : undefined"><CommunityIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink></nav>
