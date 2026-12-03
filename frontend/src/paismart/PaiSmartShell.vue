@@ -11,6 +11,7 @@ import { publicPreview } from '../prototype/public';
 import { unreadNotices, useNotificationRefresh } from '../community/notifications';
 import { errorMessage } from '../api';
 import CommunityIcon from '../community/CommunityIcon.vue';
+import AssistantWidget from '../community/AssistantWidget.vue';
 import SystemShell from '../views/SystemShell.vue';
 import '../community/community.css';
 import '../community/community-secondary.css';
@@ -45,6 +46,7 @@ async function signOut() { try { await logout(); toast('已退出登录'); } cat
         <footer class="community-page-footer"><RouterLink to="/guide">使用说明</RouterLink><span v-if="!businessMode">交互原型 · 非真实报名</span></footer>
       </div>
     </AdminLayout>
+    <AssistantWidget />
     <nav class="community-bottom-nav paismart-mobile-nav" aria-label="手机底部导航"><RouterLink v-for="item in navigation" :key="item.path" :to="item.path" :class="{ current: item.path === '/' ? route.path === '/' : route.path.startsWith(item.path) }" :aria-current="(item.path === '/' ? route.path === '/' : route.path.startsWith(item.path)) ? 'page' : undefined"><CommunityIcon :name="item.icon" /><span>{{ item.label }}</span></RouterLink></nav>
     <div v-if="ui.toast" class="community-toast" role="status">{{ ui.toast }}</div><div v-if="!businessMode && ui.storageUnavailable" class="community-storage-note" role="alert">当前浏览器无法保存收藏，刷新后可能丢失。</div>
   </NConfigProvider>
