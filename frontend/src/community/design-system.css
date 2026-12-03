@@ -466,3 +466,103 @@
   font-weight: 600;
   color: var(--fg-1);
 }
+
+/* ============================================================================
+   助手页：整页重做头部
+   ----------------------------------------------------------------------------
+   原来只有一行「助手」标题 + 两个散装小标签 + 一个大白卡，没有页面感。
+   现在给页面一个身份区（图标 + 标题 + 一句说明），标签做成分段控件，
+   页面容器本身透明，让对话窗口成为唯一的一张卡。
+   ========================================================================== */
+
+.community-app .community-assistant-page {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.community-app .community-assistant-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 4px 18px;
+}
+
+.community-app .community-assistant-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #eef0ff;
+  color: #4b53c6;
+}
+
+.community-app .community-assistant-mark .community-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.community-app .community-assistant-heading h1 {
+  margin: 0 0 2px;
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.community-app .community-assistant-heading p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.community-app .community-assistant-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--fg-3);
+}
+
+.community-app .community-assistant-link:hover { color: #4b53c6; }
+
+/* 分段控件：选中项是白底浮起，未选中是灰底透明 */
+.community-app .community-assistant-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 4px 16px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #eceff4;
+}
+
+.community-app .community-assistant-switch button {
+  min-height: 32px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.community-app .community-assistant-switch button:hover { color: var(--fg-1); }
+
+.community-app .community-assistant-switch button.selected {
+  background: #fff;
+  color: #4b53c6;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 6px rgba(16, 24, 40, 0.06);
+}
+
+/* 兴趣推荐面板与页头左对齐 */
+.community-app .community-assistant-section {
+  padding: 0 4px 8px;
+}

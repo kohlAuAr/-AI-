@@ -13,8 +13,8 @@ const panel = ref<'chat' | 'recommendations'>('chat');
 </script>
 <template>
   <div class="community-directory community-assistant-page">
-    <div class="community-page-title"><h1>助手</h1><RouterLink to="/guide">使用说明<CommunityIcon name="chevron" /></RouterLink></div>
-    <nav v-if="businessMode" class="paismart-assistant-tabs" aria-label="助手功能"><button :aria-pressed="panel === 'chat'" :class="{ selected: panel === 'chat' }" @click="panel = 'chat'">社团问答</button><button :aria-pressed="panel === 'recommendations'" :class="{ selected: panel === 'recommendations' }" @click="panel = 'recommendations'">兴趣推荐</button><RouterLink to="/system/knowledge">资料知识库</RouterLink></nav>
+    <header class="community-assistant-head"><span class="community-assistant-mark"><CommunityIcon name="assistant" /></span><div class="community-assistant-heading"><h1>助手</h1><p>问社团、查活动，或者让它按你的兴趣找社团。</p></div><RouterLink to="/system/knowledge" class="community-assistant-link">资料知识库<CommunityIcon name="chevron" /></RouterLink></header>
+    <nav v-if="businessMode" class="community-assistant-switch" aria-label="助手功能"><button type="button" role="tab" :aria-selected="panel === 'chat'" :class="{ selected: panel === 'chat' }" @click="panel = 'chat'">社团问答</button><button type="button" role="tab" :aria-selected="panel === 'recommendations'" :class="{ selected: panel === 'recommendations' }" @click="panel = 'recommendations'">兴趣推荐</button></nav>
     <CommunityConversation v-if="businessMode && panel === 'chat'" />
     <section v-if="businessMode" v-show="panel === 'recommendations'" class="community-assistant-section" aria-labelledby="assistant-semantic-title" :aria-busy="recommendationState.loading">
       <div class="community-section-heading"><h2 id="assistant-semantic-title">适合你的社团</h2><RouterLink to="/me">编辑兴趣<CommunityIcon name="chevron" /></RouterLink></div>
