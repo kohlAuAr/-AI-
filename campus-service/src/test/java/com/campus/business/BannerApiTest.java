@@ -75,7 +75,9 @@ class BannerApiTest {
     }
     @Test
     void bundledDemoArtworkIsDecodableJpeg() throws Exception {
-        var examples = banners.findAll().stream().filter(b -> b.getTitle().endsWith("（示例）")).toList();
+        // 演示海报不再带「（示例）」后缀，改用标题集合定位内置插画
+        var seeds = Set.of("用镜头发现校园", "把你的想法变成作品", "在社团里，找到同频的朋友");
+        var examples = banners.findAll().stream().filter(b -> seeds.contains(b.getTitle())).toList();
         assertEquals(3, examples.size());
         for (var banner : examples) {
             var response = mvc.perform(get("/api/platform/banners/" + banner.getId() + "/image").session(admin))
