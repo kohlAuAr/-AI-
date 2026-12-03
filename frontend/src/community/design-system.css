@@ -638,3 +638,20 @@
 .community-app .paismart-home-club > p {
   color: var(--fg-2);
 }
+
+/* 横幅只保留「主题 + 社团名」：去掉角标和行动按钮，标题字号下调一档 */
+.community-app .community-banner-caption {
+  max-width: min(62%, 560px);
+}
+
+.community-app .community-banner-caption h2 {
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 650;
+  line-height: 1.25;
+  margin: 0 0 10px;
+}
+
+.community-app .community-banner-caption p {
+  font-size: 14px;
+  color: rgb(255 255 255 / 82%);
+}

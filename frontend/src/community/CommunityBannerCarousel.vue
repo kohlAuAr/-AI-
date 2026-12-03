@@ -61,7 +61,7 @@ onUnmounted(() => { clearInterval(timer); clearTimeout(rotation); motion?.remove
       <Transition name="community-banner-fade" mode="out-in">
         <RouterLink :key="active.id" :to="active.targetPath" class="community-banner-slide" @touchstart="touchStarted" @touchend="swipe" @click.capture="ignoreSwipeClick">
           <img :src="active.imageUrl" :data-banner-id="active.id" alt="" width="1536" height="864" decoding="async" fetchpriority="high" @error="failedImage" />
-          <div class="community-banner-caption"><div class="community-banner-label"><span>校园精选</span><span>{{ bannerType[active.targetType] }}</span></div><h2>{{ active.title }}</h2><p>{{ active.targetTitle }}</p><span class="community-banner-action">{{ action }}<CommunityIcon name="chevron" /></span></div>
+          <div class="community-banner-caption"><h2>{{ active.title }}</h2><p>{{ active.targetTitle }}</p></div>
         </RouterLink>
       </Transition>
       <div v-if="available.length > 1" class="community-banner-controls">
