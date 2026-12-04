@@ -701,3 +701,22 @@
 }
 
 .community-app .community-profile-time .community-text-button:hover { color: #4b53c6; }
+
+/* 首页活动条目：原来是「带下划线的列表行」（padding: 18px 0），
+   被套上卡片背景后日期块直接顶到左边缘、圆角被切。补内边距并去掉多余分隔线。 */
+.community-app .paismart-home-event {
+  padding: 14px 16px;
+  border-bottom: 0;
+}
+
+.community-app .paismart-home-event:first-of-type { padding-top: 14px; }
+.community-app .paismart-home-event:last-of-type { padding-bottom: 14px; }
+
+/* 两张卡片之间留出间距，避免叠在一起 */
+.community-app .paismart-home-event + .paismart-home-event { margin-top: 10px; }
+
+/* 日期块与文字基线对齐，不再顶到圆角 */
+.community-app .paismart-home-event .paismart-event-date {
+  border-radius: 10px;
+  padding: 8px 6px;
+}
