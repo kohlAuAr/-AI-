@@ -720,3 +720,35 @@
   border-radius: 10px;
   padding: 8px 6px;
 }
+
+/* ============================================================================
+   窄屏修正：移动端断点把面板改成了「全出血分节」（padding: 20px 0、去圆角），
+   但覆盖层仍给它加圆角和阴影，结果内容贴在圆角边缘。
+   这里统一恢复横向内边距；卡片形态保持不变。
+   ========================================================================== */
+@media (max-width: 760px) {
+  .community-app .p-panel,
+  .community-app .panel {
+    padding: 18px 16px;
+  }
+
+  .community-app .stat-card {
+    padding: 16px;
+  }
+
+  .community-app .community-directory {
+    border-radius: 12px;
+  }
+
+  .community-app .community-page-title {
+    padding: 18px 16px 0;
+  }
+
+  .community-app .community-club-grid {
+    padding: 0 16px 16px;
+  }
+
+  .community-app .community-list-heading {
+    padding-inline: 16px;
+  }
+}
