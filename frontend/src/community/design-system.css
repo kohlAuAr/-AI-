@@ -1438,3 +1438,45 @@
   bottom: -6px;
   border-radius: 2px;
 }
+
+/* 消息中心：操作原来是一条裸文字链接，看着不像能点。
+   改成小胶囊按钮，并给每条消息一个 hover 行态。 */
+.community-app .community-message-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.community-app .community-message-actions .community-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  color: var(--fg-2);
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.community-app .community-message-actions .community-text-button:hover:not(:disabled) {
+  border-color: #646cff;
+  color: #4b53c6;
+  background: #f7f8ff;
+}
+
+.community-app .community-message-actions .community-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* 未读消息左侧加一条强调竖线，列表不再一律平铺 */
+.community-app .community-message-row.unread,
+.community-app .community-message-item.unread {
+  box-shadow: inset 3px 0 0 #646cff;
+  border-radius: 0 10px 10px 0;
+}
