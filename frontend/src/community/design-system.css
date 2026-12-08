@@ -948,3 +948,93 @@
   .community-app .settings-grid { grid-template-columns: minmax(0, 1fr); }
   .community-app .settings-preview { position: static; order: -1; }
 }
+
+/* ============================================================================
+   按钮规格统一
+   ----------------------------------------------------------------------------
+   之前 .community-button 没有明确的填充与尺寸，放在表单底部又被 dialog 容器拉窄，
+   看起来像一块浅色标签。这里定义两种按钮，其余一律派生：
+     主按钮  实心填充 + 白字 + 40px 高 + 一级阴影
+     次按钮  白底 + 1px 边框 + 深色文字
+   ========================================================================== */
+
+.community-app .community-button:not(.secondary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #545ce0;
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(84, 92, 224, 0.28);
+  transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.community-app .community-button:not(.secondary):hover:not(:disabled) {
+  background: #4850cf;
+  box-shadow: 0 6px 16px rgba(84, 92, 224, 0.34);
+  transform: translateY(-1px);
+}
+
+.community-app .community-button:not(.secondary):disabled {
+  background: #c9ccef;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.community-app .community-button.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(16, 24, 40, 0.14);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--fg-1);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.community-app .community-button.secondary:hover:not(:disabled) {
+  border-color: #545ce0;
+  color: #4b53c6;
+  background: #f7f8ff;
+}
+
+/* 被当作表单操作条的 dialog 容器：改成右对齐的动作栏 */
+.community-app .club-settings-form .community-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* 文字按钮：给一条可见的底线，别再像纯文本 */
+.community-app .community-text-button {
+  padding: 4px 2px;
+  border-bottom: 1px solid transparent;
+  font-size: 12.5px;
+  color: #4b53c6;
+  cursor: pointer;
+  transition: border-color 0.16s ease;
+}
+
+.community-app .community-text-button:hover:not(:disabled) { border-bottom-color: currentColor; }
