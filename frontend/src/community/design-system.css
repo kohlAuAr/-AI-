@@ -1092,3 +1092,58 @@
 .community-app .community-event-form > div:last-child {
   margin-left: auto;
 }
+
+/* 海报管理：与设置页、活动页同一套表单版式 */
+.community-app .community-banner-form {
+  max-width: 640px;
+}
+
+.community-app .community-banner-form label {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+
+.community-app .community-banner-form input,
+.community-app .community-banner-form select,
+.community-app .community-banner-form textarea {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid rgba(16, 24, 40, 0.12);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--fg-1);
+}
+
+.community-app .community-banner-form input:focus,
+.community-app .community-banner-form select:focus,
+.community-app .community-banner-form textarea:focus {
+  outline: none;
+  border-color: #646cff;
+  box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.16);
+}
+
+.community-app .community-banner-form input[type="file"] {
+  padding: 8px;
+  font-size: 12.5px;
+  background: #f8f9fb;
+}
+
+/* 海报列表行：左侧缩略图与文字对齐，行高统一 */
+.community-app .community-banner-row {
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.community-app .community-banner-row:last-child { border-bottom: 0; }
+
+.community-app .community-banner-row > img {
+  border-radius: 10px;
+  box-shadow: var(--shadow-1);
+}
