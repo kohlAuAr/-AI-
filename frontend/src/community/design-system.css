@@ -1176,3 +1176,75 @@
   margin-right: 6px;
   color: #c3cac5;
 }
+
+/* ============================================================================
+   助手页：缓解拥挤
+   ----------------------------------------------------------------------------
+   三层头部（页头 / 分段控件 / 对话工具栏）叠在一起，加上对话区自带的小字说明，
+   整页几乎没有留白。这里拉开间距、弱化次要文字，并把对话工具栏压薄。
+   ========================================================================== */
+
+.community-app .community-assistant-head { padding-bottom: 20px; }
+.community-app .community-assistant-switch { margin-bottom: 22px; }
+
+.community-app .community-assistant-page .community-conversation {
+  min-height: 520px;
+}
+
+.community-app .paismart-chat-toolbar {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.community-app .paismart-chat-toolbar button {
+  min-height: 30px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.community-app .paismart-message-list { padding: 28px 24px; }
+
+.community-app .paismart-chat-empty,
+.community-app .paismart-chat-empty h2 { margin-bottom: 6px; }
+
+.community-app .paismart-chat-empty > p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--fg-3);
+}
+
+/* 建议问题做成胶囊，间距拉大，不再像两个孤零零的小按钮 */
+.community-app .paismart-chat-empty > button {
+  min-height: 34px;
+  padding: 6px 16px;
+  margin-top: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: #fff;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+
+.community-app .paismart-chat-empty > button:hover {
+  border-color: #646cff;
+  color: #4b53c6;
+  background: #f7f8ff;
+}
+
+/* 底部两行小字弱化，别和输入框抢注意力 */
+.community-app .paismart-chat-notice {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--fg-3);
+  opacity: 0.85;
+}
+
+.community-app .paismart-input-help {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #a3a9b3;
+}
+
+/* 左侧对话列表：行距放宽，删除按钮不抢眼 */
+.community-app .paismart-history-item { padding: 10px 12px; }
