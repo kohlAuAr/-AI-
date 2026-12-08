@@ -1038,3 +1038,57 @@
 }
 
 .community-app .community-text-button:hover:not(:disabled) { border-bottom-color: currentColor; }
+
+/* 活动编辑 / 策划表单：与社团设置保持同一套版式——宽度收敛、字段间距统一 */
+.community-app .community-event-form {
+  max-width: 640px;
+}
+
+.community-app .community-event-form h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.community-app .community-event-form > p {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--fg-3);
+}
+
+.community-app .community-event-form label {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+
+.community-app .community-event-form input,
+.community-app .community-event-form textarea,
+.community-app .community-event-form select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid rgba(16, 24, 40, 0.12);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--fg-1);
+}
+
+.community-app .community-event-form input:focus,
+.community-app .community-event-form textarea:focus,
+.community-app .community-event-form select:focus {
+  outline: none;
+  border-color: #646cff;
+  box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.16);
+}
+
+/* 表单底部按钮右对齐，与设置页一致 */
+.community-app .community-event-form > .community-button,
+.community-app .community-event-form > div:last-child {
+  margin-left: auto;
+}
