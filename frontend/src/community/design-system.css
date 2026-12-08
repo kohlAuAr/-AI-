@@ -1316,3 +1316,99 @@
   .community-app .community-assistant-page .paismart-chat-main { max-width: none; }
   .community-app .community-assistant-page .community-conversation > aside { display: none; }
 }
+
+/* 上一轮用过选择器覆盖，被组件自身的 scoped 样式挡住。这里强制生效。 */
+.community-app .community-assistant-page .paismart-chat-window {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  min-height: calc(100dvh - 200px) !important;
+  overflow: visible !important;
+}
+
+.community-app .community-assistant-page .paismart-chat-main {
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  width: 100%;
+}
+
+.community-app .community-assistant-page .paismart-message-list {
+  padding: 32px 24px 12px !important;
+}
+
+.community-app .community-assistant-page .paismart-input-area {
+  background: transparent !important;
+  padding: 12px 24px 20px !important;
+}
+
+.community-app .community-assistant-page .chat-input-shell {
+  max-width: none !important;
+}
+
+/* 我的页记录列表：原来每条只是几行散字，行距大、没有容器，显得空。
+   改成紧凑卡片：标题行 + 正文 + 一行元信息。 */
+.community-app .community-record-row {
+  display: block;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.community-app .community-record-row:hover {
+  box-shadow: var(--shadow-2);
+  border-color: rgba(100, 108, 255, 0.28);
+}
+
+.community-app .community-record-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.community-app .community-record-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.community-app .community-record-status {
+  flex-shrink: 0;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #e8f5ee;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #18a058;
+}
+
+.community-app .community-record-status.muted {
+  background: #f1f2f5;
+  color: #8a938d;
+}
+
+.community-app .community-record-copy > p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+.community-app .community-record-copy > time {
+  display: block;
+  font-size: 12px;
+  color: var(--fg-3);
+}
+
+.community-app .community-record-actions {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
