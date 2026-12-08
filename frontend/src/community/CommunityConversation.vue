@@ -11,7 +11,14 @@ const messageList = ref<HTMLElement>();
 watch(() => chatState.turns.length, async () => { await nextTick(); messageList.value?.scrollTo({ top: messageList.value.scrollHeight }); });
 watch(() => business.user?.id, () => { question.value = ''; historyOpen.value = false; loadSessions(true); }, { flush: 'sync' });
 onMounted(() => loadSessions(true));
-async function send() { const text = question.value; if (await sendQuestion(text, channel.value) && question.value === text) question.value = ''; }
+async function send() {
+  const text = question.value.trim();
+  if (!text || chatState.busy) return;
+  // 立即清空输入框，让消息落到会话区再等待模型；失败时把原文回填
+  question.value = '';
+  const sent = await sendQuestion(text, channel.value);
+  if (!sent && !question.value) question.value = text;
+}
 const toolNames: Record<string, string> = { search_clubs: '查询社团', get_club: '读取社团详情', search_activities: '查询活动', get_activity: '读取活动详情', my_registrations: '查询本人报名', search_knowledge: '检索可见资料' };
 </script>
 <template>
