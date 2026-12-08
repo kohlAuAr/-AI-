@@ -34,7 +34,7 @@ public class ClubCatalogCache {
     public ClubCatalogCache(StringRedisTemplate redis, ObjectMapper mapper, @Value("${campus.redis-enabled:false}") boolean enabled) {
         this.redis = redis; this.mapper = mapper; this.enabled = enabled;
     }
-    private String key(Long id) { return "campus:business:club:v1:" + id; }
+    private String key(Long id) { return "campus:business:club:v2:" + id; }
     public boolean enabled() { return enabled && System.currentTimeMillis() >= bypassUntil; }
     public ClubView get(Long id, Supplier<ClubView> loader) {
         if (!enabled()) return loader.get();

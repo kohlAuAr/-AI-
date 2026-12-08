@@ -752,3 +752,126 @@
     padding-inline: 16px;
   }
 }
+
+/* ============================================================================
+   社团个性化：封面横图 / 主题色 / 一句话简介 / 公告
+   ----------------------------------------------------------------------------
+   封面是图片，主题色只作用于标题与图标底色，页面结构不变，搜索与推荐仍能提取统一字段。
+   ========================================================================== */
+
+.community-app .club-cover-band {
+  display: block;
+  width: 100%;
+  height: clamp(160px, 22vw, 240px);
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-2);
+}
+
+.community-app .club-tagline {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+.community-app .club-notice {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff9ec;
+  border: 1px solid rgba(154, 107, 30, 0.18);
+}
+
+.community-app .club-notice strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9a6b1e;
+}
+
+.community-app .club-notice p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--fg-1);
+}
+
+/* 设置页的主题区块 */
+.community-app .club-theme-block {
+  margin-bottom: 22px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #f8f9fb;
+  border: 1px solid var(--border-soft);
+}
+
+.community-app .club-theme-heading {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.community-app .club-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.community-app .club-theme-row:last-child { margin-bottom: 0; }
+
+.community-app .club-theme-label {
+  width: 64px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: var(--fg-3);
+}
+
+.community-app .club-swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.community-app .club-swatches > button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+
+.community-app .club-swatches > button.selected {
+  border-color: #646cff;
+  color: #4b53c6;
+  box-shadow: 0 0 0 2px rgba(100, 108, 255, 0.16);
+}
+
+.community-app .club-swatches > .club-swatch {
+  width: 30px;
+  min-width: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--border-soft);
+}
+
+.community-app .club-swatches > .club-swatch.selected {
+  box-shadow: 0 0 0 2px #646cff;
+}
+
+.community-app .club-cover-control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.community-app .club-cover-preview {
+  width: 96px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+}
+
+.community-app .club-cover-hint { font-size: 11.5px; color: var(--fg-3); }

@@ -30,7 +30,8 @@ function confirmCancellation() { if (activity.value) cancelRegistration(activity
 <template>
   <RouterLink :to="activityMode ? '/activities' : '/clubs'" class="p-back">← 返回{{ activityMode ? '活动' : '社团' }}列表</RouterLink>
   <template v-if="club && (!activityMode || activity)">
-    <section class="community-detail-heading"><span class="community-club-cover" :class="`cover-${club.id}`"><CommunityIcon :name="club.id" /></span><div><h1>{{ activityMode ? activity?.title : club.name }}</h1><p>{{ club.category }} · {{ activityMode ? club.name : club.recruiting ? '正在招新' : '招新已结束' }}</p></div></section>
+    <img v-if="!activityMode && club.hasCover" class="club-cover-band" :src="`/api/clubs/${club.backendId}/cover`" alt="" /><section class="community-detail-heading"><span class="community-club-cover" :class="`cover-${club.id}`" :style="!activityMode && club.accent ? { background: club.accent } : undefined"><CommunityIcon :name="club.id" /></span><div><h1 :style="!activityMode && club.accent ? { color: club.accent } : undefined">{{ activityMode ? activity?.title : club.name }}</h1><p v-if="!activityMode && club.tagline" class="club-tagline">{{ club.tagline }}</p><p>{{ club.category }} · {{ activityMode ? club.name : club.recruiting ? '正在招新' : '招新已结束' }}</p></div></section>
+    <div v-if="!activityMode && club.notice" class="club-notice"><strong>社团公告</strong><p>{{ club.notice }}</p></div>
     <div class="p-detail-grid"><div>
       <section class="p-panel"><h2>{{ activityMode ? '活动介绍' : '社团介绍' }}</h2><p>{{ activityMode ? activity?.description : club.description }}</p><div class="p-tags"><span v-for="tag in club.tags" :key="tag">{{ tag }}</span></div></section>
       <section v-if="activityMode && activity" class="p-panel"><h2>活动安排</h2><ol class="p-agenda"><li v-for="(step, i) in activity.agenda" :key="step"><span>{{ String(i + 1).padStart(2, '0') }}</span>{{ step }}</li></ol><p class="p-small">请提前 10 分钟到场。</p></section>

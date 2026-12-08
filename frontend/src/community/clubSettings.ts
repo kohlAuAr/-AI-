@@ -3,9 +3,9 @@ import { request, errorMessage } from '../api';
 import { business, businessMode, refreshBusiness } from '../prototype/business';
 import { clearRecommendations } from './recommendations';
 
-export interface ClubInput { name: string; category: string; description: string; tags: string; campus: string; recruiting: boolean; requirements: string; schedule: string; place: string }
-export interface ManagedClub extends ClubInput { id: number; slug: string | null; members: number }
-type TextField = Exclude<keyof ClubInput, 'recruiting'>;
+export interface ClubInput { name: string; category: string; description: string; tags: string; campus: string; recruiting: boolean; requirements: string; schedule: string; place: string; accent: string; tagline: string; notice: string }
+export interface ManagedClub extends ClubInput { id: number; slug: string | null; members: number; hasCover?: boolean }
+type TextField = Exclude<keyof ClubInput, 'recruiting' | 'accent'>;
 export const clubFields: { key: TextField; label: string; max: number; optional?: boolean; multiline?: boolean; group: 'profile' | 'recruitment' }[] = [
   { key: 'name', label: '社团名称', max: 100, group: 'profile' },
   { key: 'category', label: '社团类别', max: 40, group: 'profile' },
@@ -15,16 +15,18 @@ export const clubFields: { key: TextField; label: string; max: number; optional?
   { key: 'requirements', label: '招新条件', max: 500, multiline: true, group: 'recruitment' },
   { key: 'schedule', label: '日常活动时间说明', max: 200, group: 'recruitment' },
   { key: 'place', label: '日常活动地点说明', max: 200, group: 'recruitment' },
+  { key: 'tagline', label: '一句话简介（可选，显示在社团页顶部）', max: 40, optional: true, group: 'profile' },
+  { key: 'notice', label: '社团公告（可选，显示在社团页）', max: 200, optional: true, multiline: true, group: 'profile' },
 ];
 export function clubInput(club: ClubInput): ClubInput {
-  const input = { recruiting: club.recruiting } as ClubInput;
-  for (const field of clubFields) input[field.key] = club[field.key].trim();
+  const input = { recruiting: club.recruiting, accent: (club.accent ?? "").trim() } as ClubInput;
+  for (const field of clubFields) input[field.key] = (club[field.key] ?? "").trim();
   return input;
 }
 export function validateClub(input: ClubInput) {
   const errors: Partial<Record<TextField, string>> = {};
   for (const field of clubFields) {
-    const text = input[field.key].trim();
+    const text = (input[field.key] ?? "").trim();
     if (!field.optional && !text) errors[field.key] = `请填写${field.label}，不能只输入空格。`;
     else if (text.length > field.max) errors[field.key] = `${field.label}最多 ${field.max} 个字符。`;
   }
@@ -76,4 +78,45 @@ export async function saveClubSettings(input: ClubInput) {
     if (current()) clubSettingsState.writeError = `${errorMessage(error)}。如响应丢失，保存可能已生效，请重新读取核对后再保存。`;
     return false;
   } finally { if (current()) clubSettingsState.saving = false; }
+}
+
+/** 六个预设主题色，与后端 ClubTheme.PALETTE 保持一致。 */
+export const CLUB_PALETTE = ['#1F5C99', '#2A7F7A', '#9A6B1E', '#6A627B', '#75825B', '#A58A68'];
+
+export async function uploadClubCover(file: File): Promise<boolean> {
+  const id = business.managedClubId;
+  if (!id) return false;
+  const body = new FormData();
+  body.append('image', file);
+  clubSettingsState.saving = true; clubSettingsState.writeError = '';
+  try {
+    const saved = await request<ManagedClub>(`/manage/clubs/${id}/cover`, { method: 'POST', body });
+    clubSettingsState.club = saved;
+    await refreshBusiness();
+    clubSettingsState.notice = '封面已更新，学生重新读取页面即可看到。';
+    return true;
+  } catch (error) {
+    clubSettingsState.writeError = errorMessage(error);
+    return false;
+  } finally {
+    clubSettingsState.saving = false;
+  }
+}
+
+export async function removeClubCover(): Promise<boolean> {
+  const id = business.managedClubId;
+  if (!id) return false;
+  clubSettingsState.saving = true; clubSettingsState.writeError = '';
+  try {
+    const saved = await request<ManagedClub>(`/manage/clubs/${id}/cover`, { method: 'DELETE' });
+    clubSettingsState.club = saved;
+    await refreshBusiness();
+    clubSettingsState.notice = '封面已移除，社团页回到默认外观。';
+    return true;
+  } catch (error) {
+    clubSettingsState.writeError = errorMessage(error);
+    return false;
+  } finally {
+    clubSettingsState.saving = false;
+  }
 }

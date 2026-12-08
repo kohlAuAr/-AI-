@@ -3,6 +3,7 @@ export interface Club {
   id: string; name: string; category: string; mark: string; color: string;
   slogan: string; description: string; tags: string[]; members: number;
   schedule: string; place: string; requirements: string; recruiting: boolean;
+  accent?: string; tagline?: string; notice?: string; hasCover?: boolean;
 }
 export interface Activity {
   id: string; clubId: string; title: string; category: string; date: string;

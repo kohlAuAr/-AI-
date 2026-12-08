@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { business, managedClubs, refreshBusiness } from '../prototype/business';
-import { clubFields, clubInput, validateClub, currentClubSettings, clubSettingsState, loadClubSettings, saveClubSettings, type ClubInput } from './clubSettings';
+import { clubFields, clubInput, validateClub, currentClubSettings, clubSettingsState, loadClubSettings, saveClubSettings, CLUB_PALETTE, uploadClubCover, removeClubCover, type ClubInput } from './clubSettings';
 import CommunityDialog from './CommunityDialog.vue';
 const form = ref<ClubInput>(), pending = ref<ClubInput>(), reloadConfirm = ref(false);
+const coverUrl = computed(() => business.managedClubId ? `/api/clubs/${business.managedClubId}/cover?v=${currentClubSettings.value?.hasCover ? '1' : '0'}-${Date.now()}` : '');
+async function pickCover(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (file) await uploadClubCover(file);
+}
+async function dropCover() { await removeClubCover(); }
 const errors = ref<ReturnType<typeof validateClub>>({}), errorElement = ref<HTMLElement>();
 const selectedClub = computed(() => managedClubs.value.find(club => club.backendId === business.managedClubId));
 const dirty = computed(() => !!form.value && !!currentClubSettings.value && JSON.stringify(clubInput(form.value)) !== JSON.stringify(clubInput(currentClubSettings.value)));
@@ -39,7 +47,7 @@ function reload() { if (dirty.value) reloadConfirm.value = true; else loadClubSe
     <form v-if="form && currentClubSettings" class="club-settings-form" @submit.prevent="save">
       <p>当前已保存状态：{{ currentClubSettings.recruiting ? '招新中' : '招新已关闭' }}。修改后点击“保存资料与招新设置”才会生效。</p>
       <div v-if="Object.keys(errors).length || clubSettingsState.writeError" ref="errorElement" class="community-error" tabindex="-1" role="alert"><p v-if="clubSettingsState.writeError">{{ clubSettingsState.writeError }}</p><p v-else>请检查以下内容：</p><ul v-if="Object.keys(errors).length"><li v-for="(message, key) in errors" :key="key"><a :href="`#club-setting-${key}`">{{ message }}</a></li></ul></div>
-      <fieldset v-for="group in [{ id: 'profile', title: '社团资料' }, { id: 'recruitment', title: '招新设置' }]" :key="group.id" :disabled="clubSettingsState.saving || !!pending"><legend>{{ group.title }}</legend>
+      <div class="club-theme-block"><p class="club-theme-heading">页面外观</p><div class="club-theme-row"><span class="club-theme-label">主题色</span><div class="club-swatches"><button type="button" :class="{ selected: !form.accent }" :disabled="clubSettingsState.saving" @click="form.accent = ''">默认</button><button v-for="color in CLUB_PALETTE" :key="color" type="button" class="club-swatch" :class="{ selected: form.accent === color }" :style="{ background: color }" :aria-label="`主题色 ${color}`" :aria-pressed="form.accent === color" :disabled="clubSettingsState.saving" @click="form.accent = color" /></div></div><div class="club-theme-row"><span class="club-theme-label">封面图</span><div class="club-cover-control"><img v-if="currentClubSettings?.hasCover" :src="coverUrl" alt="当前封面" class="club-cover-preview" /><input id="club-cover-file" type="file" accept="image/png,image/jpeg" :disabled="clubSettingsState.saving" @change="pickCover" /><button v-if="currentClubSettings?.hasCover" type="button" class="community-text-button" :disabled="clubSettingsState.saving" @click="dropCover">移除封面</button><span class="club-cover-hint">PNG/JPG，不超过 2MB，建议 1536×864</span></div></div></div><fieldset v-for="group in [{ id: 'profile', title: '社团资料' }, { id: 'recruitment', title: '招新设置' }]" :key="group.id" :disabled="clubSettingsState.saving || !!pending"><legend>{{ group.title }}</legend>
         <label v-if="group.id === 'recruitment'" class="club-settings-checkbox"><input v-model="form.recruiting" type="checkbox" aria-describedby="club-recruiting-help" />开放招新</label>
         <p v-if="group.id === 'recruitment'" id="club-recruiting-help">关闭后停止接收新申请，已有申请与成员保留，负责人仍可审核已有申请；开启后恢复接收新申请。社团活动报名不受此开关影响。</p>
         <div class="club-settings-fields"><label v-for="field in clubFields.filter(item => item.group === group.id)" :key="field.key" :class="{ wide: field.multiline }" :for="`club-setting-${field.key}`">{{ field.label }}

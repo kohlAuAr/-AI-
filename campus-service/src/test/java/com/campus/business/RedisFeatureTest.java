@@ -18,7 +18,7 @@ import static org.mockito.Mockito.*;
 
 class RedisFeatureTest {
     static ClubController.ClubView club(String text) {
-        return new ClubController.ClubView(42L, "test", "测试社", "文化", text, "摄影", "主校区", false, true, "不限", "周末", "校园", 0);
+        return new ClubController.ClubView(42L, "test", "测试社", "文化", text, "摄影", "主校区", false, true, "不限", "周末", "校园", null, null, null, false, 0);
     }
     @Test void cacheHitAndRedisFailureKeepDatabaseAuthoritative() throws Exception {
         var redis = mock(StringRedisTemplate.class); ValueOperations<String, String> values = mock(ValueOperations.class);
@@ -45,7 +45,7 @@ class RedisFeatureTest {
         try {
             cache.evictAfterCommit(42L); verifyNoInteractions(values);
             for (var hook : TransactionSynchronizationManager.getSynchronizations()) hook.afterCommit();
-            verify(values).set(eq("campus:business:club:v1:42"), startsWith("!"), eq(Duration.ofMinutes(5)));
+            verify(values).set(eq("campus:business:club:v2:42"), startsWith("!"), eq(Duration.ofMinutes(5)));
         } finally { TransactionSynchronizationManager.clearSynchronization(); }
     }
     @Test void disabledRedisDoesNotConnectAndRateFailureDoesNotAllowCalls() {

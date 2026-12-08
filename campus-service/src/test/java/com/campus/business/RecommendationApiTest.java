@@ -91,7 +91,7 @@ class RecommendationApiTest {
     @Test void clubEditedDuringEmbeddingCannotDisplayObsoleteScoreWithNewDescription() throws Exception {
         save("喜欢记录校园生活");
         when(ai.recommend(anyMap())).thenAnswer(call -> {
-            photo.update(new ClubManagementController.ClubRequest(photo.getName(), "科技", "编程实践", "编程", "校区", true, "欢迎", "周三", "学生中心"));
+            photo.update(new ClubManagementController.ClubRequest(photo.getName(), "科技", "编程实践", "编程", "校区", true, "欢迎", "周三", "学生中心", null, null, null));
             clubs.save(photo);
             return mapper.readTree(mapper.writeValueAsString(Map.of("items", List.of(item(photo.getId(), 0.9)))));
         });
@@ -101,7 +101,7 @@ class RecommendationApiTest {
     @Test void excludesOnlyRecognizedVerificationFixturesAndRetainsTheirRecords() throws Exception {
         save("喜欢编程和摄影");
         var fixture = clubs.save(new Club("校园后端联调社（虚构）backend_abc123", "实践", "仅用于本地接口验收，不是真实学校社团。", "摄影,编程", "模拟校区"));
-        var normal = clubs.save(Club.create(new ClubManagementController.ClubRequest("学生创作社-" + UUID.randomUUID(), "实践", "编程与摄影交流", "编程,摄影", "校区", true, "欢迎", "周末", "学生中心")));
+        var normal = clubs.save(Club.create(new ClubManagementController.ClubRequest("学生创作社-" + UUID.randomUUID(), "实践", "编程与摄影交流", "编程,摄影", "校区", true, "欢迎", "周末", "学生中心", null, null, null)));
         when(ai.recommend(anyMap())).thenAnswer(call -> {
             Map<?, ?> body = call.getArgument(0);
             assertThat(body.toString()).doesNotContain(fixture.getName()).contains(normal.getName());
