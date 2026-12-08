@@ -35,12 +35,25 @@ export async function loadHistory(id: string) {
 export async function sendQuestion(question: string, channel: 'chat' | 'assistant') {
   if (!businessMode || !business.user || chatState.busy || chatState.loading || !question.trim()) return false;
   const owner = business.user.id, ticket = ++version; chatState.busy = true; chatState.error = '';
+  const text = question.trim();
+  // 先把问题插进会话区，用户马上看到自己的提问，再等待模型
+  const placeholder = { question: text, answer: '', references: [], mode: '', retrieval: '', createdAt: '', pending: true } as unknown as (typeof chatState.turns)[number];
+  chatState.turns.push(placeholder);
   try {
-    const reply = await request<Reply>(`/ai/${channel}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: question.trim(), conversationId: chatState.conversationId || null }) });
-    if (ticket !== version || owner !== business.user?.id) return false;
-    chatState.conversationId = reply.conversationId; chatState.turns.push({ ...reply, question: question.trim() }); remember(reply.conversationId);
+    const reply = await request<Reply>(`/ai/${channel}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text, conversationId: chatState.conversationId || null }) });
+    if (ticket !== version || owner !== business.user?.id) { dropPlaceholder(placeholder); return false; }
+    chatState.conversationId = reply.conversationId;
+    const index = chatState.turns.indexOf(placeholder);
+    if (index >= 0) chatState.turns[index] = { ...reply, question: text }; else chatState.turns.push({ ...reply, question: text });
+    remember(reply.conversationId);
     await loadSessions(); return ticket === version && owner === business.user?.id;
-  } catch (error) { if (ticket === version && owner === business.user?.id) chatState.error = `${errorMessage(error)}。如响应丢失，可刷新历史核对，或新建会话重试。`; return false; }
+  } catch (error) {
+    if (ticket === version && owner === business.user?.id) {
+      chatState.error = `${errorMessage(error)}。如响应丢失，可刷新历史核对，或新建会话重试。`;
+      dropPlaceholder(placeholder);
+    }
+    return false;
+  }
   finally { if (ticket === version) chatState.busy = false; }
 }
 
@@ -59,4 +72,10 @@ export async function deleteSession(id: string): Promise<boolean> {
     if (ticket === version && owner === business.user?.id) chatState.error = `删除会话失败：${errorMessage(error)}`;
     return false;
   }
+}
+
+/** 移除等待中的占位轮次；已被真实结果替换时什么也不做。 */
+function dropPlaceholder(placeholder: unknown) {
+  const index = chatState.turns.indexOf(placeholder as (typeof chatState.turns)[number]);
+  if (index >= 0) chatState.turns.splice(index, 1);
 }
