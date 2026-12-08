@@ -50,7 +50,7 @@ async function submit() {
         </fieldset>
         <button class="p-button full" :disabled="busy">{{ busy ? (registering ? '正在注册…' : '正在登录…') : (registering ? '创建学生账号' : '登录') }}</button>
       </form>
-      <details v-if="business.demoAccounts && !registering" class="community-demo-accounts"><summary>演示账号</summary><dl><dt>学生</dt><dd>student / student2</dd><dt>摄影社负责人</dt><dd>photo_manager</dd><dt>程序设计协会负责人</dt><dd>code_manager</dd><dt>平台管理员</dt><dd>platform_admin</dd><dt>密码</dt><dd>CampusDemo123!</dd></dl></details>
+      <details v-if="business.demoAccounts && !registering" class="community-demo-accounts"><summary>演示账号</summary><dl><dt>学生</dt><dd>student / student2　密码 123</dd><dt>摄影社负责人</dt><dd>photo_manager　密码 456</dd><dt>程序设计协会负责人</dt><dd>code_manager　密码 456</dd><dt>平台管理员</dt><dd>platform_admin　密码 789</dd></dl><p>账号填左侧账号名，密码填对应数字。</p></details>
       
       <p class="p-small p-top-gap">找回密码与学校统一身份认证暂未开放。</p>
     </NCard>
