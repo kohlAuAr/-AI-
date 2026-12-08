@@ -44,7 +44,7 @@ function reload() { if (dirty.value) reloadConfirm.value = true; else loadClubSe
     <p v-if="clubSettingsState.loading" role="status" class="community-list-loading">正在读取社团资料…</p>
     <p v-if="clubSettingsState.error" class="community-error" role="alert">{{ clubSettingsState.error }} 请点击“重新读取资料”重试。</p>
     <p v-if="clubSettingsState.notice" role="status" class="club-settings-notice">{{ clubSettingsState.notice }}</p>
-    <form v-if="form && currentClubSettings" class="club-settings-form" @submit.prevent="save">
+    <div class="settings-grid"><form v-if="form && currentClubSettings" class="club-settings-form" @submit.prevent="save">
       <p>当前已保存状态：{{ currentClubSettings.recruiting ? '招新中' : '招新已关闭' }}。修改后点击“保存资料与招新设置”才会生效。</p>
       <div v-if="Object.keys(errors).length || clubSettingsState.writeError" ref="errorElement" class="community-error" tabindex="-1" role="alert"><p v-if="clubSettingsState.writeError">{{ clubSettingsState.writeError }}</p><p v-else>请检查以下内容：</p><ul v-if="Object.keys(errors).length"><li v-for="(message, key) in errors" :key="key"><a :href="`#club-setting-${key}`">{{ message }}</a></li></ul></div>
       <div class="club-theme-block"><p class="club-theme-heading">页面外观</p><div class="club-theme-row"><span class="club-theme-label">主题色</span><div class="club-swatches"><button type="button" :class="{ selected: !form.accent }" :disabled="clubSettingsState.saving" @click="form.accent = ''">默认</button><button v-for="color in CLUB_PALETTE" :key="color" type="button" class="club-swatch" :class="{ selected: form.accent === color }" :style="{ background: color }" :aria-label="`主题色 ${color}`" :aria-pressed="form.accent === color" :disabled="clubSettingsState.saving" @click="form.accent = color" /></div></div><div class="club-theme-row"><span class="club-theme-label">封面图</span><div class="club-cover-control"><img v-if="currentClubSettings?.hasCover" :src="coverUrl" alt="当前封面" class="club-cover-preview" /><input id="club-cover-file" type="file" accept="image/png,image/jpeg" :disabled="clubSettingsState.saving" @change="pickCover" /><button v-if="currentClubSettings?.hasCover" type="button" class="community-text-button" :disabled="clubSettingsState.saving" @click="dropCover">移除封面</button><span class="club-cover-hint">PNG/JPG，不超过 2MB，建议 1536×864</span></div></div></div><fieldset v-for="group in [{ id: 'profile', title: '社团资料' }, { id: 'recruitment', title: '招新设置' }]" :key="group.id" :disabled="clubSettingsState.saving || !!pending"><legend>{{ group.title }}</legend>
@@ -59,6 +59,22 @@ function reload() { if (dirty.value) reloadConfirm.value = true; else loadClubSe
       <p class="club-settings-help">社团名称、类别、介绍与兴趣标签用于现有兴趣匹配。保存资料不调用 AI；时间和招新条件是文字说明，不自动审核学生资格或检测课表冲突。</p>
       <div class="community-dialog-actions"><button type="submit" class="community-button" :disabled="clubSettingsState.saving || !!pending">{{ clubSettingsState.saving ? '正在保存…' : '保存资料与招新设置' }}</button><RouterLink :to="`/clubs/${currentClubSettings.slug || currentClubSettings.id}`" class="community-text-link">查看学生端社团页</RouterLink></div>
     </form>
+      <aside v-if="form && currentClubSettings" class="settings-preview" aria-label="社团页预览">
+        <p class="settings-preview-hint">学生看到的社团页顶部</p>
+        <div class="settings-preview-card">
+          <img v-if="currentClubSettings.hasCover" class="settings-preview-cover" :src="coverUrl" alt="" />
+          <div v-else class="settings-preview-cover placeholder" :style="{ background: form.accent || '#1F5C99' }" />
+          <div class="settings-preview-body">
+            <span class="settings-preview-mark" :style="{ background: form.accent || '#1F5C99' }">{{ (form.name || '社').slice(0, 1) }}</span>
+            <h3 :style="{ color: form.accent || undefined }">{{ form.name || '社团名称' }}</h3>
+            <p class="settings-preview-meta">{{ form.category || '类别' }} · {{ form.recruiting ? '正在招新' : '招新已结束' }}</p>
+            <p v-if="form.tagline" class="settings-preview-tagline">{{ form.tagline }}</p>
+            <p v-if="form.notice" class="settings-preview-notice">{{ form.notice }}</p>
+          </div>
+        </div>
+        <p class="settings-preview-hint">改动会立即出现在这里，保存后才对学生生效。</p>
+      </aside>
+    </div>
   </template>
   <CommunityDialog v-if="pending" title="确认关闭招新并保存" :busy="clubSettingsState.saving" @close="pending = undefined"><p>本次填写的社团资料会一并保存。关闭招新后不再接收新申请，已有申请与成员记录保留。确定保存？</p><div class="community-dialog-actions"><button type="button" class="community-button secondary" :disabled="clubSettingsState.saving" @click="pending = undefined">返回修改</button><button type="button" class="community-button" :disabled="clubSettingsState.saving" @click="confirmSave">{{ clubSettingsState.saving ? '正在保存…' : '确认关闭并保存' }}</button></div></CommunityDialog>
   <CommunityDialog v-if="reloadConfirm" title="重新读取社团资料？" @close="reloadConfirm = false"><p>重新读取会放弃本页未保存的修改，不会修改数据库。</p><div class="community-dialog-actions"><button type="button" class="community-button secondary" @click="reloadConfirm = false">继续编辑</button><button type="button" class="community-button" @click="reloadConfirm = false; loadClubSettings()">放弃修改并重新读取</button></div></CommunityDialog>
