@@ -1147,3 +1147,32 @@
   border-radius: 10px;
   box-shadow: var(--shadow-1);
 }
+
+/* 列表区块标题行：原来标题与数量被 justify-content: space-between 推到两头，
+   中间留一大片空白，标题本身还是 12px 灰字，看着像悬空标签。
+   改成左对齐成组 + 一条发丝线，与卡片形成上下关系。 */
+.community-app .community-list-heading {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 18px 24px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 2px;
+}
+
+.community-app .community-list-heading h2 {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.community-app .community-list-heading > span {
+  font-size: 12px;
+  color: var(--fg-3);
+}
+
+/* 数量用中圆点与标题隔开，不再孤零零挂在右边 */
+.community-app .community-list-heading > span::before {
+  content: "·";
+  margin-right: 6px;
+  color: #c3cac5;
+}
