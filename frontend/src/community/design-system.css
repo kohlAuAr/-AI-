@@ -1248,3 +1248,71 @@
 
 /* 左侧对话列表：行距放宽，删除按钮不抢眼 */
 .community-app .paismart-history-item { padding: 10px 12px; }
+
+/* ============================================================================
+   助手页：从「卡片里嵌的一块聊天面板」改成「整页就是聊天区」
+   ----------------------------------------------------------------------------
+   参考网页版聊天产品（DeepSeek、豆包、ChatGPT）的版式：
+     · 页面通栏，不再套圆角外框
+     · 左侧对话列表通高、独立底色
+     · 会话列固定 760px 居中，输入框与会话列同宽并沉底
+   ========================================================================== */
+
+.community-app .community-assistant-page {
+  width: 100%;
+  max-width: none;
+}
+
+/* 去掉外框，让对话区成为页面本身 */
+.community-app .community-assistant-page .community-conversation {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  min-height: calc(100dvh - 210px);
+  overflow: visible;
+}
+
+/* 左侧对话列表：通高、独立面，与右侧会话区用一条发丝线分开 */
+.community-app .community-assistant-page .paismart-chat-sidebar,
+.community-app .community-assistant-page .community-conversation > aside {
+  background: #f7f8fa;
+  border-right: 1px solid var(--border-soft);
+  border-radius: 12px 0 0 12px;
+}
+
+/* 会话主列：760px 居中，两侧留白，消息不再贴着边 */
+.community-app .community-assistant-page .paismart-chat-main {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.community-app .community-assistant-page .paismart-message-list {
+  padding: 32px 24px 8px;
+}
+
+/* 输入区沉底并与会话列同宽 */
+.community-app .community-assistant-page .paismart-input-area {
+  background: transparent;
+  padding: 12px 24px 20px;
+}
+
+.community-app .community-assistant-page .chat-input-shell {
+  max-width: none;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.05), 0 12px 28px rgba(16, 24, 40, 0.08);
+}
+
+/* 工具栏收成一条细线，不抢戏 */
+.community-app .community-assistant-page .paismart-chat-toolbar {
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+}
+
+@media (max-width: 900px) {
+  .community-app .community-assistant-page .paismart-chat-main { max-width: none; }
+  .community-app .community-assistant-page .community-conversation > aside { display: none; }
+}
