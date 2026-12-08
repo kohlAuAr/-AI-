@@ -1412,3 +1412,13 @@
   padding-top: 8px;
   border-top: 1px solid var(--border-soft);
 }
+
+/* 记录卡片底部那条分隔线多余：卡片本身已经有边框，再加一条线显得割裂。
+   去掉线，把「社团详情」右对齐即可。 */
+.community-app .community-record-actions {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+  display: flex;
+  justify-content: flex-end;
+}
