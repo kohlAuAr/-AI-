@@ -1422,3 +1422,19 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* 我的页：标签栏的选中下划线与下方卡片顶边贴在一起，显得拥挤。
+   给标签栏留出下边距，卡片再下移一档。 */
+.community-app .community-personal-tabs {
+  margin-bottom: 16px;
+  border-bottom: 0;
+}
+
+.community-app .community-personal-records {
+  margin-top: 4px;
+}
+
+.community-app .community-personal-tabs > button.active::after {
+  bottom: -6px;
+  border-radius: 2px;
+}
