@@ -42,34 +42,36 @@ const toolNames: Record<string, string> = { search_clubs: '查询社团', get_cl
   </section>
 </template>
 <style scoped>
-.paismart-chat-window { display: flex; min-height: 560px; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 28px rgba(15,23,42,.06); }
+.paismart-chat-window { display: flex; height: calc(100dvh - 208px); min-height: 480px; max-height: 760px; overflow: hidden; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.08); background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 28px rgba(15, 23, 42, 0.06); }
 .paismart-chat-main { min-width: 0; flex: 1; display: flex; flex-direction: column; }
-.paismart-chat-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #f4f4f8; }
+.paismart-chat-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid rgba(15, 23, 42, 0.07); }
 .paismart-chat-modes, .paismart-chat-actions { display: flex; gap: 8px; }
-.paismart-chat-toolbar button { font-size: 12px; min-height: 36px; padding: 8px 10px; border-radius: 6px; color: #818797; }
-.paismart-chat-modes button.active { color: #555cd6; background: #efefff; }
+.paismart-chat-toolbar button { font-size: 12.5px; min-height: 34px; padding: 6px 12px; border-radius: 8px; color: #64748B; font-weight: 500; cursor: pointer; }
+.paismart-chat-modes button.active { color: #4338CA; background: #EEF2FF; font-weight: 600; }
 .paismart-show-history { display: none; }
-.paismart-message-list { flex: 1; min-height: 320px; max-height: 600px; overflow-y: auto; padding: 24px; overflow-wrap: anywhere; }
-.paismart-chat-empty, .paismart-chat-login { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; gap: 14px; margin: auto; }
-.paismart-chat-empty h2, .paismart-chat-login h2 { font-size: 20px; font-weight: 500; }
-.paismart-chat-empty > p, .paismart-chat-login > p { font-size: 13px; color: #949aa7; max-width: 360px; line-height: 1.8; }
-.paismart-chat-empty > button { border: 1px solid #e9eaf3; border-radius: 8px; min-height: 40px; padding: 8px 14px; color: #747b8e; font-size: 12px; }
-.paismart-chat-mark { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 16px; background: #646cff12; color: #646cff; margin-bottom: 8px; }
-.paismart-chat-mark > .community-icon { width: 30px; height: 30px; }
-.paismart-question-row { display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 28px; }
-.paismart-question-row p { padding: 12px 18px; border-radius: 14px 0 14px 14px; background: #f0f1ff; font-size: 14px; max-width: 86%; white-space: pre-wrap; }
-.paismart-person-icon, .paismart-answer-icon { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 7px; background: #f4f5f8; color: #9c9fad; }
-.paismart-answer-icon { color: #646cff; background: #efefff; }
-.paismart-answer-row { display: flex; gap: 12px; margin-bottom: 32px; }
+.paismart-message-list { flex: 1; min-height: 220px; overflow-y: auto; padding: 24px; overflow-wrap: anywhere; }
+.paismart-chat-empty, .paismart-chat-login { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 24px; text-align: center; gap: 12px; margin: auto; }
+.paismart-chat-empty h2, .paismart-chat-login h2 { font-size: 19px; font-weight: 600; color: #0F172A; }
+.paismart-chat-empty > p, .paismart-chat-login > p { font-size: 13px; color: #64748B; max-width: 360px; line-height: 1.7; }
+.paismart-chat-empty > button { border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 999px; min-height: 36px; padding: 6px 16px; color: #475569; background: #fff; font-size: 12.5px; cursor: pointer; transition: border-color .15s ease, color .15s ease, background .15s ease; }
+.paismart-chat-empty > button:hover { border-color: #4F46E5; color: #4338CA; background: #EEF2FF; }
+.paismart-chat-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: #EEF2FF; color: #4F46E5; margin-bottom: 6px; }
+.paismart-chat-mark > .community-icon { width: 28px; height: 28px; }
+.paismart-question-row { display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 24px; }
+.paismart-question-row p { padding: 11px 16px; border-radius: 14px 2px 14px 14px; background: #EEF2FF; color: #1E1B4B; font-size: 14px; line-height: 1.6; max-width: 86%; white-space: pre-wrap; }
+.paismart-person-icon, .paismart-answer-icon { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; background: #F1F5F9; color: #64748B; }
+.paismart-answer-icon { color: #4F46E5; background: #EEF2FF; }
+.paismart-answer-row { display: flex; gap: 12px; margin-bottom: 28px; }
 .paismart-answer-row > div { min-width: 0; flex: 1; }
-.paismart-answer-row h3 { font-size: 12px; color: #969ca9; margin: 0 0 10px; font-weight: 400; }
-.paismart-answer-content { white-space: pre-wrap; font-size: 14px; line-height: 1.9; }
-.paismart-answer-mode { display: block; color: #959ba7; font-size: 11px; margin-top: 12px; }
-.paismart-answer-row details { border: 1px solid #efeff5; border-radius: 6px; margin-top: 10px; padding: 0 10px; font-size: 12px; }
-.paismart-answer-row summary { min-height: 38px; padding: 10px 0; cursor: pointer; color: #737b8c; }
-.paismart-answer-row pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow-y: auto; background: #f8f9fb; padding: 12px; line-height: 1.8; }
-.paismart-thinking { font-size: 13px; color: #646cff; }
-.paismart-chat-notice { font-size: 11px; color: #9298a6; text-align: center; padding: 0 24px 16px; }
-@media (max-width: 980px) { .paismart-chat-window { flex-direction: column; } .paismart-show-history { display: block; } }
-@media (max-width: 760px) { .paismart-chat-window { min-height: 460px; } .paismart-chat-toolbar { padding: 10px; gap: 4px; } .paismart-chat-toolbar button { padding: 8px 6px; } .paismart-message-list { padding: 18px 14px; min-height: 240px; max-height: 45dvh; } .paismart-chat-empty { padding: 20px 0; gap: 10px; } .paismart-chat-empty h2, .paismart-chat-empty p { margin-bottom: 0; } .paismart-chat-mark { width: 44px; height: 44px; margin-bottom: 0; } .paismart-answer-content { font-size: 16px; } }
+.paismart-answer-row h3 { font-size: 12px; color: #64748B; margin: 0 0 8px; font-weight: 500; }
+.paismart-answer-content { white-space: pre-wrap; font-size: 14px; line-height: 1.8; color: #0F172A; }
+.paismart-answer-mode { display: block; color: #64748B; font-size: 11.5px; margin-top: 10px; }
+.paismart-answer-row details { border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 8px; margin-top: 10px; padding: 0 12px; font-size: 12px; }
+.paismart-answer-row summary { min-height: 36px; padding: 8px 0; cursor: pointer; color: #475569; }
+.paismart-answer-row pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow-y: auto; background: #F8FAFC; padding: 12px; border-radius: 6px; line-height: 1.7; }
+.paismart-thinking { font-size: 13px; color: #4F46E5; }
+.paismart-chat-notice { font-size: 11.5px; color: #64748B; text-align: center; padding: 0 24px 12px; }
+@media (min-width: 981px) { .paismart-chat-actions { display: none; } }
+@media (max-width: 980px) { .paismart-chat-window { flex-direction: column; height: auto; min-height: 520px; max-height: none; } .paismart-show-history { display: block; } }
+@media (max-width: 760px) { .paismart-chat-window { min-height: 460px; } .paismart-chat-toolbar { padding: 10px 12px; gap: 4px; } .paismart-chat-toolbar button { padding: 6px 10px; } .paismart-message-list { padding: 16px 14px; min-height: 240px; max-height: 45dvh; } .paismart-chat-empty { padding: 20px 0; gap: 10px; } .paismart-chat-empty h2, .paismart-chat-empty p { margin-bottom: 0; } .paismart-chat-mark { width: 44px; height: 44px; margin-bottom: 0; } .paismart-answer-content { font-size: 15px; } }
 </style>

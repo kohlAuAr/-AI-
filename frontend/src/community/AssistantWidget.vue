@@ -81,8 +81,8 @@ function onKey(event: KeyboardEvent) {
 <style scoped>
 .aw {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: 18px;
+  bottom: 18px;
   z-index: 2000;
   display: flex;
   flex-direction: column;
@@ -93,24 +93,24 @@ function onKey(event: KeyboardEvent) {
 .aw-fab {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 18px 0 15px;
+  gap: 7px;
+  height: 38px;
+  padding: 0 15px 0 13px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(160deg, #6f77ff, #545ce0);
+  background: linear-gradient(160deg, #6366F1, #4F46E5);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(84, 92, 224, 0.32), 0 2px 4px rgba(16, 24, 40, 0.08);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28), 0 2px 4px rgba(15, 23, 42, 0.08);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .aw-fab:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(84, 92, 224, 0.38), 0 2px 6px rgba(16, 24, 40, 0.1);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34), 0 2px 6px rgba(15, 23, 42, 0.1);
 }
 
 .aw-fab :deep(.community-icon) { width: 20px; height: 20px; }
@@ -141,14 +141,14 @@ function onKey(event: KeyboardEvent) {
   height: 32px;
   flex-shrink: 0;
   border-radius: 10px;
-  background: #eef0ff;
-  color: #4b53c6;
+  background: #EEF2FF;
+  color: #4338CA;
 }
 
 .aw-mark :deep(.community-icon) { width: 17px; height: 17px; }
 .aw-title { margin-right: auto; }
-.aw-title strong { display: block; font-size: 13.5px; color: #1b241f; }
-.aw-title small { display: block; font-size: 11px; color: #8a938d; }
+.aw-title strong { display: block; font-size: 13.5px; color: #0F172A; }
+.aw-title small { display: block; font-size: 11px; color: #64748B; }
 
 .aw-icon-btn {
   display: grid;
@@ -186,10 +186,10 @@ function onKey(event: KeyboardEvent) {
   max-width: 88%;
   padding: 8px 12px;
   border-radius: 12px 12px 0 12px;
-  background: #eef0ff;
+  background: #EEF2FF;
   font-size: 13px;
   line-height: 1.6;
-  color: #3b4394;
+  color: #312E81;
 }
 
 .aw-a {
@@ -197,10 +197,10 @@ function onKey(event: KeyboardEvent) {
   max-width: 92%;
   padding: 10px 12px;
   border-radius: 12px 12px 12px 0;
-  background: #f5f6f9;
+  background: #F4F6FA;
   font-size: 13px;
   line-height: 1.7;
-  color: #1b241f;
+  color: #0F172A;
   white-space: pre-wrap;
 }
 
@@ -230,8 +230,8 @@ function onKey(event: KeyboardEvent) {
 
 .aw-form input:focus {
   outline: none;
-  border-color: #646cff;
-  box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.16);
+  border-color: #4F46E5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
 }
 
 .aw-form button {
@@ -239,10 +239,11 @@ function onKey(event: KeyboardEvent) {
   padding: 0 16px;
   border: 0;
   border-radius: 10px;
-  background: #545ce0;
+  background: #4F46E5;
   color: #fff;
   font: inherit;
   font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -253,14 +254,15 @@ function onKey(event: KeyboardEvent) {
   margin: 12px;
   padding: 11px 0;
   border-radius: 10px;
-  background: #545ce0;
+  background: #4F46E5;
   color: #fff;
   font-size: 13px;
+  font-weight: 500;
   text-align: center;
   text-decoration: none;
 }
 
-.aw-login:hover { background: #4951cc; }
+.aw-login:hover { background: #4338CA; }
 
 .aw-sr {
   position: absolute;
@@ -271,8 +273,6 @@ function onKey(event: KeyboardEvent) {
 }
 
 @media (max-width: 760px) {
-  .aw { right: 14px; bottom: 88px; }
-  .aw-panel { width: min(92vw, 360px); height: min(64vh, 480px); }
-  .aw-fab { height: 44px; padding: 0 16px 0 13px; font-size: 13px; }
+  .aw { display: none; }
 }
 </style>

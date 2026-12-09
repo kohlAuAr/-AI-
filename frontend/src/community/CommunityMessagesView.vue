@@ -16,7 +16,7 @@ function time(value: string) { return new Date(value).toLocaleString('zh-CN', { 
       <div v-if="inbox.error" class="community-list-message" role="alert"><h2>消息暂时无法读取</h2><p>{{ inbox.error }}</p><button class="community-button" type="button" @click="refreshNotifications(0)">重新加载</button></div>
       <p v-if="inbox.writeError" class="community-message-error community-error" role="alert">{{ inbox.writeError }}，请重试。</p>
       <div v-if="!inbox.loading && !inbox.error && !myNotices.length" class="community-list-message"><h2>{{ inbox.page ? '这一页没有消息' : '暂时没有消息' }}</h2><p>新的审核结果和报名变更会在这里通知你。</p></div>
-      <article v-for="notice in myNotices" :key="notice.id" class="community-message-row">
+      <article v-for="notice in myNotices" :key="notice.id" class="community-message-row" :class="{ unread: !notice.readAt }">
         <div class="community-message-symbol"><CommunityIcon :name="notice.type.startsWith('APPLICATION') ? 'join' : 'calendar'" /></div>
         <div class="community-message-body"><div class="community-message-heading"><h2>{{ notice.title }}</h2><span class="community-message-status" :class="{ unread: !notice.readAt }">{{ notice.readAt ? '已读' : '未读' }}</span></div><p>{{ notice.content }}</p><time :datetime="notice.createdAt">{{ time(notice.createdAt) }}</time><div class="community-message-actions"><button class="community-text-button" type="button" :disabled="inbox.saving" @click="open(notice)">查看相关记录<CommunityIcon name="chevron" /></button><button v-if="!notice.readAt" class="community-text-button" type="button" :disabled="inbox.saving" @click="readNotice(notice.id)">标为已读</button></div></div>
       </article>

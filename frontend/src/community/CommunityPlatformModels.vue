@@ -80,7 +80,7 @@ async function activate() {
           <fieldset :disabled="modelAdmin.busy || modelAdmin.loading">
             <label for="model-protocol">接入方式<select id="model-protocol" v-model="form.protocol" @change="protocolChanged"><option value="OLLAMA">本地部署 · Ollama</option><option value="OPENAI">云端 API · OpenAI 兼容</option><option value="NONE">关闭模型能力</option></select></label>
             <template v-if="form.protocol !== 'NONE'">
-              <label v-if="form.protocol === 'OPENAI'" for="model-vendor">服务商<select id="model-vendor" v-model="form.vendor" @change="vendorChanged"><option>自定义兼容服务</option><option>千问</option><option>GLM</option><option>DeepSeek</option></select></label>
+              <label v-if="form.protocol === 'OPENAI'" for="model-vendor">服务商<select id="model-vendor" v-model="form.vendor" @change="vendorChanged"><option v-if="form.vendor && !['自定义兼容服务', '千问', 'GLM', 'DeepSeek'].includes(form.vendor)" :value="form.vendor">{{ form.vendor }}</option><option>自定义兼容服务</option><option>千问</option><option>GLM</option><option>DeepSeek</option></select></label>
               <label for="model-url">服务基础地址<input id="model-url" v-model="form.baseUrl" required maxlength="400" type="url" :placeholder="defaultOllamaUrl()" @input="installed = []; notice = ''; form.apiKey = ''" /></label>
               <p class="model-field-help">{{ form.protocol === 'OLLAMA' ? '127.0.0.1 指 AI 服务所在机器，不是浏览器所在电脑。这里只读取已安装模型，不下载、不启动模型。' : '填写服务商提供的 HTTPS 基础地址，不要填写完整 chat/completions 路径。服务商名称不代表已完成真实兼容验收。' }}</p>
               <NButton v-if="form.protocol === 'OLLAMA'" secondary :disabled="!form.baseUrl || modelAdmin.busy" :loading="modelAdmin.operation === 'discover'" @click="discover">检测服务并读取模型</NButton>
@@ -101,22 +101,23 @@ async function activate() {
   </div>
 </template>
 <style scoped>
-.model-settings-tabs { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
-.model-settings-tabs > button:not(.n-button) { min-height: 44px; padding: 10px 16px; border-bottom: 2px solid transparent; color: #666d7d; }
-.model-settings-tabs > button.selected { border-color: #646cff; color: #555cd6; }
+.model-settings-tabs { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; border-bottom: 1px solid rgba(15, 23, 42, 0.08); }
+.model-settings-tabs > button:not(.n-button) { min-height: 44px; padding: 10px 16px; border-bottom: 2px solid transparent; color: #64748B; font-weight: 500; cursor: pointer; }
+.model-settings-tabs > button.selected { border-color: #4F46E5; color: #4338CA; font-weight: 600; }
 .model-settings-tabs .n-button { margin-left: auto; }
-.model-active-summary { border-left: 3px solid #646cff; background: #fafaff; padding: 18px 20px; margin-bottom: 30px; overflow-wrap: anywhere; }
-.model-active-summary > div { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.model-active-summary h2, .model-settings-form h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
-.model-active-summary strong { display: block; font-size: 16px; margin: 4px 0 8px; }
-.model-active-summary p { font-size: 13px; margin-bottom: 8px; color: #626979; }
-.model-active-summary small { color: #666d7d; font-size: 12px; }
-.model-settings-form { max-width: 760px; }
-.model-settings-form > p { color: #666d7d; font-size: 13px; }
+.model-active-summary { border: 1px solid rgba(79, 70, 229, 0.14); border-left: 4px solid #4F46E5; border-radius: 12px; background: #F8FAFF; padding: 18px 20px; margin-bottom: 28px; overflow-wrap: anywhere; }
+.model-active-summary > div { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.model-active-summary h2, .model-settings-form h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; color: #0F172A; }
+.model-active-summary strong { display: block; font-size: 16px; margin: 6px 0 8px; color: #0F172A; }
+.model-active-summary p { font-size: 13px; margin-bottom: 8px; color: #475569; }
+.model-active-summary small { color: #64748B; font-size: 12px; }
+.model-settings-form { max-width: 640px; }
+.model-settings-form > p { color: #64748B; font-size: 13px; margin: 0 0 18px; line-height: 1.6; }
 .model-settings-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width: 0; }
-.model-settings-form label { display: grid; gap: 8px; font-size: 14px; color: #343b48; }
-.model-settings-form input, .model-settings-form select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #dedfe6; border-radius: 6px; background: #fff; font: inherit; }
-.model-field-help { margin: -4px 0 0; color: #666d7d; font-size: 12px; line-height: 1.8; }
+.model-settings-form label { display: grid; gap: 6px; font-size: 13px; color: #475569; }
+.model-settings-form input, .model-settings-form select { width: 100%; min-width: 0; min-height: 40px; padding: 9px 12px; border: 1px solid rgba(15, 23, 42, 0.14); border-radius: 10px; background-color: #fff; font: inherit; font-size: 13.5px; color: #0F172A; }
+.model-settings-form select { padding-right: 36px; }
+.model-field-help { margin: -4px 0 2px; color: #64748B; font-size: 12px; line-height: 1.6; }
 .model-settings-form .n-button { justify-self: start; min-height: 44px; }
 .model-settings-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .model-settings-actions .n-button { min-height: 44px; }
