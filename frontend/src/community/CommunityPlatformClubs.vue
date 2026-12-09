@@ -74,7 +74,7 @@ onMounted(loadCandidates);
       <p class="community-section-description">填写社团基本信息，并指定一位负责人。负责人只能从已有账号中选择，创建后该账号即可管理这个社团。</p>
       <p v-if="error" class="community-error" role="alert">{{ error }}</p>
       <div v-if="created" class="community-success" role="status">已创建「{{ created.name }}」，负责人已就位，成员 1 人。</div>
-      <form class="club-settings-form" @submit.prevent="submit">
+      <form class="club-settings-form platform-club-form" @submit.prevent="submit">
         <div class="settings-grid">
           <div>
             <label>社团名称<input v-model="form.name" required maxlength="100" placeholder="例如：电影社" /></label>

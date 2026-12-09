@@ -1480,3 +1480,51 @@
   box-shadow: inset 3px 0 0 #646cff;
   border-radius: 0 10px 10px 0;
 }
+
+/* 新建社团表单：之前没有字段样式，label 与 input 全挤在一行。
+   这里定义成与活动/海报表单一致的块级字段。 */
+.community-app .platform-club-form {
+  max-width: 640px;
+}
+
+.community-app .platform-club-form > .settings-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.community-app .platform-club-form label {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
+
+.community-app .platform-club-form input,
+.community-app .platform-club-form select,
+.community-app .platform-club-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid rgba(16, 24, 40, 0.12);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--fg-1);
+}
+
+.community-app .platform-club-form input:focus,
+.community-app .platform-club-form select:focus,
+.community-app .platform-club-form textarea:focus {
+  outline: none;
+  border-color: #646cff;
+  box-shadow: 0 0 0 3px rgba(100, 108, 255, 0.16);
+}
+
+.community-app .platform-club-form .community-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-soft);
+}
