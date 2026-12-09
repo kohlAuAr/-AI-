@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -25,10 +26,12 @@ public class PlatformClubController {
     private final MembershipRepository memberships;
     private final AccountRepository accounts;
     private final ClubCatalogCache cache;
+    private final PasswordEncoder passwords;
 
     public PlatformClubController(ClubRepository clubs, MembershipRepository memberships,
-                                  AccountRepository accounts, ClubCatalogCache cache) {
+                                  AccountRepository accounts, ClubCatalogCache cache, PasswordEncoder passwords) {
         this.clubs = clubs; this.memberships = memberships; this.accounts = accounts; this.cache = cache;
+        this.passwords = passwords;
     }
 
     /** 可作为负责人的账号：角色为 MANAGER，且尚未负责任何社团。 */
@@ -63,6 +66,24 @@ public class PlatformClubController {
                 club.getRequirements(), club.getSchedule(), club.getPlace(), club.getAccent(), club.getTagline(),
                 club.getNotice(), false, 1);
     }
+
+    /** 平台管理员开通负责人账号：学生自助注册永远只能是 STUDENT，负责人只能由这里产生。 */
+    @PostMapping("/managers")
+    @Transactional
+    public Candidate createManager(@Valid @RequestBody CreateManagerRequest body) {
+        if (accounts.findByUsername(body.username()).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "该账号名已被占用");
+        }
+        Account saved = accounts.saveAndFlush(new Account(body.username(), passwords.encode(body.password()),
+                body.name().trim(), body.major() == null ? "" : body.major().trim(), "MANAGER"));
+        return new Candidate(saved.getId(), saved.getUsername(), saved.getName());
+    }
+
+    public record CreateManagerRequest(
+            @NotBlank @Pattern(regexp = "[a-z0-9_]{3,32}") String username,
+            @NotBlank @Size(max = 40) String name,
+            @Size(max = 80) String major,
+            @NotBlank @Size(min = 3, max = 72) String password) {}
 
     public record Candidate(Long id, String username, String name) {}
 
