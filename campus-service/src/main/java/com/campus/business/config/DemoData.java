@@ -43,11 +43,11 @@ public class DemoData implements CommandLineRunner {
         if (activities.count() == 0) activities.saveAll(List.of(
                 new Activity(code.getId(), "Python 入门交流", "实验楼 A101", LocalDateTime.of(2026, 10, 17, 14, 0), 30),
                 new Activity(photo.getId(), "校园摄影分享", "学生中心 204", LocalDateTime.of(2026, 10, 18, 15, 0), 25)));
-        seedAccount("student", "林同学", "计算机科学 · 2024级", "STUDENT");
+        seedAccount("123", "林同学", "计算机科学 · 2024级", "STUDENT");
         seedAccount("student2", "陈同学", "数字媒体 · 2025级", "STUDENT");
-        seedManager("photo_manager", "摄影社负责人", photo.getId());
+        seedManager("456", "摄影社负责人", photo.getId());
         seedManager("code_manager", "程序设计协会负责人", code.getId());
-        Account admin = seedAccount("platform_admin", "首页管理员", "本地虚构账号", "PLATFORM_ADMIN");
+        Account admin = seedAccount("789", "首页管理员", "本地虚构账号", "PLATFORM_ADMIN");
         if (banners.count() == 0) {
             seedBanner("用镜头发现校园", "photo", photo.getId(), BannerController.TargetType.CLUB, 10, admin.getId());
             seedBanner("把你的想法变成作品", "code", code.getId(), BannerController.TargetType.RECRUITMENT, 20, admin.getId());

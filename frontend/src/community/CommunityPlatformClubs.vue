@@ -1,0 +1,103 @@
+<!-- 平台管理员：创建社团并指定首任负责人。
+     负责人只能从已有 MANAGER 账号里选——社团管理端用账号角色鉴权，
+     学生账号即使被写成负责人也进不了管理界面。 -->
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { request, errorMessage } from '../api';
+import { business, businessMode } from '../prototype/business';
+import { toast } from '../prototype/store';
+import CommunityIcon from './CommunityIcon.vue';
+
+interface Candidate { id: number; username: string; name: string }
+interface CreatedClub { id: number; name: string; members: number }
+
+const allowed = computed(() => businessMode && business.user?.role === 'PLATFORM_ADMIN');
+const candidates = ref<Candidate[]>([]);
+const loading = ref(false), saving = ref(false), error = ref('');
+const created = ref<CreatedClub | null>(null);
+
+const form = ref({
+  name: '', category: '文化艺术', campus: '主校区', tags: '', description: '',
+  requirements: '', schedule: '', place: '', managerAccountId: null as number | null,
+});
+
+function reset() {
+  form.value = { name: '', category: '文化艺术', campus: '主校区', tags: '', description: '',
+    requirements: '', schedule: '', place: '', managerAccountId: null };
+}
+
+async function loadCandidates() {
+  loading.value = true; error.value = '';
+  try { candidates.value = await request<Candidate[]>('/platform/clubs/manager-candidates'); }
+  catch (e) { error.value = errorMessage(e); }
+  finally { loading.value = false; }
+}
+
+async function submit() {
+  if (saving.value) return;
+  error.value = ''; created.value = null;
+  if (!form.value.name.trim()) { error.value = '请填写社团名称。'; return; }
+  if (form.value.managerAccountId == null) { error.value = '请选择一个负责人账号。'; return; }
+  saving.value = true;
+  try {
+    created.value = await request<CreatedClub>('/platform/clubs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: form.value.name.trim(), category: form.value.category, campus: form.value.campus.trim(),
+        tags: form.value.tags.trim(), description: form.value.description.trim(),
+        requirements: form.value.requirements.trim() || '暂无特殊要求',
+        schedule: form.value.schedule.trim() || '待安排', place: form.value.place.trim() || '待安排',
+        recruiting: true, accent: '', tagline: '', notice: '',
+        managerAccountId: form.value.managerAccountId,
+      }),
+    });
+    toast(`已创建「${created.value.name}」，负责人是 ${
+      candidates.value.find(c => c.id === form.value.managerAccountId)?.name ?? ''}`);
+    reset();
+    await loadCandidates();
+  } catch (e) {
+    error.value = errorMessage(e);
+  } finally {
+    saving.value = false;
+  }
+}
+
+onMounted(loadCandidates);
+</script>
+
+<template>
+  <div class="community-directory">
+    <div class="community-page-title"><h1>新建社团</h1><RouterLink to="/platform/banners">首页内容管理<CommunityIcon name="chevron" /></RouterLink></div>
+    <p v-if="!allowed" class="community-list-message">请使用平台管理员账号登录。</p>
+    <template v-else>
+      <p class="community-section-description">填写社团基本信息，并指定一位负责人。负责人只能从已有账号中选择，创建后该账号即可管理这个社团。</p>
+      <p v-if="error" class="community-error" role="alert">{{ error }}</p>
+      <div v-if="created" class="community-success" role="status">已创建「{{ created.name }}」，负责人已就位，成员 1 人。</div>
+      <form class="club-settings-form" @submit.prevent="submit">
+        <div class="settings-grid">
+          <div>
+            <label>社团名称<input v-model="form.name" required maxlength="100" placeholder="例如：电影社" /></label>
+            <label>社团类别<input v-model="form.category" required maxlength="40" placeholder="文化艺术 / 科技实践 / 运动户外 / 公益服务" /></label>
+            <label>所属校区<input v-model="form.campus" required maxlength="100" /></label>
+            <label>兴趣标签<input v-model="form.tags" maxlength="255" placeholder="逗号分隔，例如：电影,观影" /></label>
+            <label>社团介绍<textarea v-model="form.description" required maxlength="2000" rows="4" placeholder="一两句话说明社团做什么" /></label>
+            <label>招新条件<textarea v-model="form.requirements" maxlength="500" rows="2" placeholder="留空则显示“暂无特殊要求”" /></label>
+            <label>活动时间<input v-model="form.schedule" maxlength="200" placeholder="留空则显示“待安排”" /></label>
+            <label>活动地点<input v-model="form.place" maxlength="200" placeholder="留空则显示“待安排”" /></label>
+            <label>负责人
+              <select v-model.number="form.managerAccountId" :disabled="loading || !candidates.length" required>
+                <option :value="null">{{ loading ? '正在读取…' : candidates.length ? '请选择负责人账号' : '没有可用的负责人账号' }}</option>
+                <option v-for="item in candidates" :key="item.id" :value="item.id">{{ item.name }}（{{ item.username }}）</option>
+              </select>
+            </label>
+            <p v-if="!loading && !candidates.length" class="community-section-description">所有负责人账号都已在管理社团。请先准备一个空闲的负责人账号。</p>
+            <div class="community-dialog-actions">
+              <button type="submit" class="community-button" :disabled="saving || !candidates.length">{{ saving ? '正在创建…' : '创建社团' }}</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </template>
+  </div>
+</template>

@@ -24,6 +24,7 @@ import CommunityAssistantView from './community/CommunityAssistantView.vue';
 import BusinessManageView from './prototype/BusinessManageView.vue';
 import CommunityPlatformBanners from './community/CommunityPlatformBanners.vue';
 import CommunityPlatformModels from './community/CommunityPlatformModels.vue';
+import CommunityPlatformClubs from './community/CommunityPlatformClubs.vue';
 import { businessMode } from './prototype/business';
 
 export default createRouter({
@@ -40,6 +41,7 @@ export default createRouter({
     { path: '/login', component: LoginView },
     { path: '/platform/banners', component: CommunityPlatformBanners },
     { path: '/platform/models', component: CommunityPlatformModels },
+  { path: '/platform/clubs', component: CommunityPlatformClubs },
     { path: '/messages', component: businessMode ? CommunityMessagesView : PersonalView },
     { path: '/manage', component: businessMode ? BusinessManageView : ManageView },
     { path: '/manage/activities', component: businessMode ? CommunityManageActivities : ManageView },
