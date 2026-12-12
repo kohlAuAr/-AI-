@@ -77,10 +77,10 @@ function saveInterests() { state.profile.interests = [...selectedInterests.value
       <div v-if="!businessMode" class="community-profile-interests"><span v-for="tag in state.profile.interests" :key="tag">{{ tag }}</span></div>
 
       <div class="ws-kpi-grid" aria-label="个人记录概览">
-        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'memberships' }" @click="tab = 'memberships'"><span class="ws-kpi-label">已加入社团</span><strong class="ws-kpi-value is-brand">{{ memberships.length }}</strong></button>
-        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'applications' }" @click="tab = 'applications'"><span class="ws-kpi-label">待审核申请</span><strong class="ws-kpi-value" :class="applications.filter(a => a.status === 'pending').length ? 'is-warn' : ''">{{ applications.filter(a => a.status === 'pending').length }}</strong></button>
-        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'registrations' }" @click="tab = 'registrations'"><span class="ws-kpi-label">已报名活动</span><strong class="ws-kpi-value is-sky">{{ registrations.filter(r => r.status === 'REGISTERED').length }}</strong></button>
-        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'favorites' }" @click="tab = 'favorites'"><span class="ws-kpi-label">{{ businessMode ? '账号收藏' : '本地收藏' }}</span><strong class="ws-kpi-value is-success">{{ favorites.length }}</strong></button>
+        <button type="button" class="ws-kpi-card is-clickable" @click="tab = 'applications'"><span class="ws-kpi-label">待审核申请</span><strong class="ws-kpi-value">{{ applications.filter(a => a.status === 'pending').length }}</strong></button>
+        <button type="button" class="ws-kpi-card is-clickable" @click="tab = 'memberships'"><span class="ws-kpi-label">已加入社团</span><strong class="ws-kpi-value">{{ memberships.length }}</strong></button>
+        <button type="button" class="ws-kpi-card is-clickable" @click="tab = 'registrations'"><span class="ws-kpi-label">已报名活动</span><strong class="ws-kpi-value">{{ registrations.filter(r => r.status === 'REGISTERED').length }}</strong></button>
+        <button type="button" class="ws-kpi-card is-clickable" @click="tab = 'favorites'"><span class="ws-kpi-label">{{ businessMode ? '账号收藏' : '本地收藏' }}</span><strong class="ws-kpi-value">{{ favorites.length }}</strong></button>
       </div>
 
       <div class="community-category-tabs community-personal-tabs" role="group" aria-label="我的记录"><button v-for="item in tabs" :key="item.id" type="button" :aria-pressed="tab === item.id" :class="{ active: tab === item.id }" @click="tab = item.id">{{ item.label }}</button></div>
