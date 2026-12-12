@@ -43,7 +43,7 @@ class ActivityApiTest {
         student = accounts.save(new Account("activity-" + UUID.randomUUID(), passwords.encode("TestPassword123!"), "活动测试学生", "计算机科学", "STUDENT"));
         Account second = accounts.save(new Account("activity-" + UUID.randomUUID(), passwords.encode("TestPassword123!"), "另一测试学生", "数字媒体", "STUDENT"));
         studentSession = login(student.getUsername(), "TestPassword123!"); secondSession = login(second.getUsername(), "TestPassword123!");
-        managerSession = login("photo_manager", "CampusDemo123!"); outsiderSession = login("code_manager", "CampusDemo123!");
+        managerSession = login("456", "CampusDemo123!"); outsiderSession = login("code_manager", "CampusDemo123!");
         photo = clubs.findBySlug("photo").orElseThrow().getId();
     }
     MockHttpSession login(String username, String password) throws Exception {
@@ -97,7 +97,7 @@ class ActivityApiTest {
         mvc.perform(get("/api/activities/" + id)).andExpect(status().isNotFound());
         signup(studentSession, id).andExpect(status().isNotFound());
         publish(managerSession, id).andExpect(status().isOk()).andExpect(jsonPath("$.publishedAt").isNotEmpty());
-        assertEquals(accounts.findByUsername("photo_manager").orElseThrow().getId(), activities.findById(id).orElseThrow().getCreatedBy());
+        assertEquals(accounts.findByUsername("456").orElseThrow().getId(), activities.findById(id).orElseThrow().getCreatedBy());
         publish(managerSession, id).andExpect(status().isConflict());
         signup(studentSession, id).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REGISTERED"));
         signup(studentSession, id).andExpect(status().isConflict());

@@ -47,11 +47,11 @@ class BusinessCompletionApiTest {
     Long clubId;
     @BeforeEach
     void setup() throws Exception {
-        String hash = accounts.findByUsername("student").orElseThrow().getPasswordHash();
+        String hash = accounts.findByUsername("123").orElseThrow().getPasswordHash();
         student = accounts.save(new Account("backend-" + UUID.randomUUID(), hash, "后端测试学生", "计算机科学", "STUDENT"));
         second = accounts.save(new Account("backend-" + UUID.randomUUID(), hash, "另一测试学生", "数字媒体", "STUDENT"));
         studentSession = login(student.getUsername()); secondSession = login(second.getUsername());
-        managerSession = login("photo_manager"); outsiderSession = login("code_manager");
+        managerSession = login("456"); outsiderSession = login("code_manager");
         clubId = json(send(post("/api/manage/clubs"), managerSession, clubBody())).get("id").asLong();
     }
     MockHttpSession login(String username) throws Exception {

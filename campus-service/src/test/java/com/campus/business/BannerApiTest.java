@@ -33,7 +33,7 @@ class BannerApiTest {
     Long photo;
     @BeforeEach
     void setup() throws Exception {
-        admin = login("platform_admin"); student = login("student"); manager = login("photo_manager");
+        admin = login("789"); student = login("123"); manager = login("456");
         photo = clubs.findBySlug("photo").orElseThrow().getId();
     }
     MockHttpSession login(String username) throws Exception {

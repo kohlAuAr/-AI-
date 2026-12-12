@@ -48,7 +48,7 @@ class NotificationApiTest {
     void setup() throws Exception {
         student = account(); second = account();
         studentSession = login(student.getUsername()); secondSession = login(second.getUsername());
-        managerSession = login("photo_manager"); photo = clubs.findBySlug("photo").orElseThrow().getId();
+        managerSession = login("456"); photo = clubs.findBySlug("photo").orElseThrow().getId();
     }
     Account account() { return accounts.save(new Account("notice-" + UUID.randomUUID(), passwords.encode("CampusDemo123!"), "通知测试学生", "计算机科学", "STUDENT")); }
     MockHttpSession login(String username) throws Exception {

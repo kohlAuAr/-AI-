@@ -33,7 +33,7 @@ class RecommendationApiTest {
     MockHttpSession session;
     Club photo, closed;
     @BeforeEach void setup() throws Exception {
-        student = accounts.save(new Account("recommend-" + UUID.randomUUID(), accounts.findByUsername("student").orElseThrow().getPasswordHash(), "推荐测试学生", "计算机", "STUDENT"));
+        student = accounts.save(new Account("recommend-" + UUID.randomUUID(), accounts.findByUsername("123").orElseThrow().getPasswordHash(), "推荐测试学生", "计算机", "STUDENT"));
         session = (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf()).param("username", student.getUsername()).param("password", "CampusDemo123!"))
                 .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
         photo = clubs.save(new Club("摄影测试-" + UUID.randomUUID(), "艺术", "摄影采风，欢迎零基础", "摄影", "校区"));

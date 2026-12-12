@@ -21,7 +21,7 @@ class AiGatewaySecurityTest {
     @Autowired MockMvc mvc; @Autowired ObjectMapper mapper; @Autowired AccountRepository accounts; @Autowired ClubRepository clubs;
     MockHttpSession student, manager; long photo, code;
     @BeforeEach void setup() throws Exception {
-        student = login("student"); manager = login("photo_manager");
+        student = login("123"); manager = login("456");
         photo = clubs.findBySlug("photo").orElseThrow().getId(); code = clubs.findBySlug("code").orElseThrow().getId();
     }
     MockHttpSession login(String name) throws Exception {
@@ -53,7 +53,7 @@ class AiGatewaySecurityTest {
         mvc.perform(get("/api/manage/clubs/" + photo + "/activities").session(manager)).andExpect(status().isOk());
     }
     @Test void toolAllowlistIsReadOnlyAndResolvesActorFromDatabase() throws Exception {
-        long user = accounts.findByUsername("student").orElseThrow().getId();
+        long user = accounts.findByUsername("123").orElseThrow().getId();
         mvc.perform(post("/internal/ai/tools").header("X-Internal-Token", "gateway-test-token").contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(Map.of("actorId", user, "tool", "search_clubs", "query", "摄影"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].name").value("光影摄影社"));
@@ -68,7 +68,7 @@ class AiGatewaySecurityTest {
             mvc.perform(get("/api/platform/models").session(session).header("X-Actor-Role", "PLATFORM_ADMIN")).andExpect(status().isForbidden());
             mvc.perform(post("/api/platform/models/CHAT/save").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
         }
-        var admin = login("platform_admin");
+        var admin = login("789");
         mvc.perform(post("/api/platform/models/CHAT/save").session(admin).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
         mvc.perform(post("/api/platform/models/CHAT/delete").session(admin).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isNotFound());
         mvc.perform(get("/api/platform/models").session(admin)).andExpect(status().isServiceUnavailable());

@@ -76,13 +76,13 @@ class AccountSecurityApiTest {
     }
 
     @Test void passwordChangeRequiresLoginAndCsrfAndCannotTargetAnotherAccount() throws Exception {
-        String payload = mapper.writeValueAsString(Map.of("currentPassword", OLD, "newPassword", NEW, "username", "student", "userId", 1));
+        String payload = mapper.writeValueAsString(Map.of("currentPassword", OLD, "newPassword", NEW, "username", "123", "userId", 1));
         mvc.perform(from(post("/api/auth/password")).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isUnauthorized());
         MockHttpSession session = login(OLD);
         mvc.perform(from(post("/api/auth/password")).session(session).contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isForbidden());
-        String otherHash = accounts.findByUsername("student").orElseThrow().getPasswordHash();
+        String otherHash = accounts.findByUsername("123").orElseThrow().getPasswordHash();
         mvc.perform(from(post("/api/auth/password")).session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isOk());
-        assertEquals(otherHash, accounts.findByUsername("student").orElseThrow().getPasswordHash());
+        assertEquals(otherHash, accounts.findByUsername("123").orElseThrow().getPasswordHash());
         assertTrue(passwords.matches(NEW, accounts.findById(account.getId()).orElseThrow().getPasswordHash()));
     }
 

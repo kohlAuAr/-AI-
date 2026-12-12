@@ -29,11 +29,11 @@ class RedisGatewayTest {
     @MockitoBean StringRedisTemplate redis; @MockitoBean AiServiceClient ai;
     MockHttpSession student;
     @BeforeEach void setup() throws Exception {
-        student = (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf()).param("username", "student").param("password", "CampusDemo123!"))
+        student = (MockHttpSession) mvc.perform(post("/api/auth/login").with(csrf()).param("username", "123").param("password", "CampusDemo123!"))
                 .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
     }
     @Test void sessionIdentityIsUsedAndRejectedCallsNeverReachModel() throws Exception {
-        long id = accounts.findByUsername("student").orElseThrow().getId();
+        long id = accounts.findByUsername("123").orElseThrow().getId();
         when(redis.execute(any(RedisScript.class), eq(List.of("campus:business:ai-rate:v1:" + id)), any(Object[].class))).thenReturn(37L);
         for (String path : List.of("chat", "assistant")) {
             mvc.perform(post("/api/ai/" + path).session(student).with(csrf()).header("X-Actor-Id", "99999")

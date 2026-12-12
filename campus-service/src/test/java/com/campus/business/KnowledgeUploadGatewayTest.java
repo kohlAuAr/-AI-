@@ -22,7 +22,7 @@ class KnowledgeUploadGatewayTest {
     @MockitoBean AiServiceClient ai;
     MockHttpSession admin, student;
     @BeforeEach void setup() throws Exception {
-        admin = login("platform_admin"); student = login("student");
+        admin = login("789"); student = login("123");
         when(ai.upload(anyString(), any(), anyString(), nullable(Long.class), any())).thenReturn(mapper.readTree("{\"id\":1}"));
     }
     MockHttpSession login(String name) throws Exception {

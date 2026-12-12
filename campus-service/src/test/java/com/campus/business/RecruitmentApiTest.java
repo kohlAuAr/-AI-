@@ -63,7 +63,7 @@ class RecruitmentApiTest {
     @Test
     void applyReviewMembershipAndFreshLogin() throws Exception {
         long id = apply(photo);
-        MockHttpSession manager = login("photo_manager", "CampusDemo123!");
+        MockHttpSession manager = login("456", "CampusDemo123!");
         mvc.perform(get("/api/manage/clubs/" + photo + "/applications").session(manager)).andExpect(status().isOk());
         review(manager, id, true).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("approved"));
         assertTrue(memberships.existsByUserIdAndClubId(student.getId(), photo));
@@ -77,7 +77,7 @@ class RecruitmentApiTest {
     @Test
     void authenticationCsrfAndPasswordsAreEnforced() throws Exception {
         mvc.perform(get("/api/recruitment/my-applications")).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/auth/login").with(csrf()).param("username", "student").param("password", "wrong")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/login").with(csrf()).param("username", "123").param("password", "wrong")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/recruitment/applications").session(studentSession).contentType(MediaType.APPLICATION_JSON).content("{\"clubId\":" + photo + ",\"reason\":\"摄影\"}")).andExpect(status().isForbidden());
         String sessionJson = mvc.perform(get("/api/auth/session").session(studentSession)).andExpect(jsonPath("$.user.name").value("测试学生")).andReturn().getResponse().getContentAsString();
         assertFalse(sessionJson.contains("password"));
@@ -90,7 +90,7 @@ class RecruitmentApiTest {
         long id = apply(photo);
         mvc.perform(post("/api/recruitment/applications").session(studentSession).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"clubId\":" + photo + ",\"reason\":\"再次申请\"}")).andExpect(status().isConflict());
-        MockHttpSession manager = login("photo_manager", "CampusDemo123!");
+        MockHttpSession manager = login("456", "CampusDemo123!");
         review(manager, id, true).andExpect(status().isOk());
         review(manager, id, false).andExpect(status().isConflict());
         mvc.perform(post("/api/recruitment/applications").session(studentSession).with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -119,13 +119,13 @@ class RecruitmentApiTest {
         mvc.perform(post("/api/recruitment/applications").session(studentSession).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"clubId\":999999,\"reason\":\"摄影\"}")).andExpect(status().isNotFound());
         long id = apply(photo);
-        MockHttpSession manager = login("photo_manager", "CampusDemo123!");
+        MockHttpSession manager = login("456", "CampusDemo123!");
         mvc.perform(post("/api/manage/applications/" + id + "/review").session(manager).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
     }
     @Test
     void rejectedAndWithdrawnApplicationsAllowNewHistoryRows() throws Exception {
         long first = apply(photo);
-        review(login("photo_manager", "CampusDemo123!"), first, false).andExpect(status().isOk());
+        review(login("456", "CampusDemo123!"), first, false).andExpect(status().isOk());
         assertFalse(memberships.existsByUserIdAndClubId(student.getId(), photo));
         long second = apply(photo);
         assertNotEquals(first, second);
@@ -140,7 +140,7 @@ class RecruitmentApiTest {
     @Test
     void failedMemberWriteRollsBackApproval() throws Exception {
         long id = apply(photo);
-        MockHttpSession manager = login("photo_manager", "CampusDemo123!");
+        MockHttpSession manager = login("456", "CampusDemo123!");
         doThrow(new DataIntegrityViolationException("simulated member write failure")).when(memberships).saveAndFlush(any(Membership.class));
         review(manager, id, true).andExpect(status().isConflict());
         assertEquals("pending", applications.findById(id).orElseThrow().getStatus());
@@ -165,7 +165,7 @@ class RecruitmentApiTest {
     @Test
     void simultaneousReviewsAllowOnlyOneDecision() throws Exception {
         long id = apply(photo);
-        MockHttpSession manager = login("photo_manager", "CampusDemo123!");
+        MockHttpSession manager = login("456", "CampusDemo123!");
         ExecutorService pool = Executors.newFixedThreadPool(2);
         CountDownLatch start = new CountDownLatch(1);
         try {
