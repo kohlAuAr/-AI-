@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { business, managedClubs, refreshBusiness } from '../prototype/business';
 import { activityState, managedActivities, refreshActivities, saveDraft, publishActivity, editActivity, cancelManagedActivity, activityTime, type Draft, type Activity } from './activities';
 import CommunityCheckInPanel from './CommunityCheckInPanel.vue';
@@ -10,11 +11,21 @@ const editing = ref<Activity>(), cancelling = ref<Activity>(), cancelReason = re
 const form = ref<Draft>({ title: '', description: '', location: '', startTime: '', registrationDeadline: '', capacity: 30 });
 const formError = ref(''), peopleFor = ref<number>();
 const requirement = ref(''), planForm = ref(false), confirmingPlan = ref(false);
+const route = useRoute();
 const club = computed(() => managedClubs.value.find(c => c.backendId === business.managedClubId));
-onMounted(refreshActivities);
+function applyRouteIdea() {
+  const idea = typeof route.query.idea === 'string' ? route.query.idea.trim().slice(0, 2000) : '';
+  if (idea && business.user?.role === 'MANAGER' && !planningState.pending && !requirement.value) requirement.value = idea;
+}
+applyRouteIdea();
+onMounted(() => { refreshActivities(); applyRouteIdea(); });
 watch([() => business.user?.id, () => business.user?.role, () => business.managedClubId], () => { peopleFor.value = undefined; selected.value = undefined; showForm.value = false; editing.value = undefined; cancelling.value = undefined; cancelReason.value = ''; form.value = emptyForm(); }, { flush: 'sync' });
 watch([() => business.user?.id, () => business.managedClubId], refreshActivities);
-watch([() => business.user?.id, () => business.managedClubId], () => { requirement.value = ''; planForm.value = false; confirmingPlan.value = false; }, { flush: 'sync' });
+watch([() => business.user?.id, () => business.managedClubId], ([nextUser, nextClub], [prevUser]) => {
+  requirement.value = ''; planForm.value = false; confirmingPlan.value = false;
+  if (!prevUser && nextUser && nextClub !== null) applyRouteIdea();
+}, { flush: 'sync' });
+watch(() => route.query.idea, applyRouteIdea);
 async function plan() {
   const proposal = await generatePlan(requirement.value);
   if (!proposal) return;

@@ -3,6 +3,18 @@ import { business, businessMode } from '../prototype/business';
 import { request, errorMessage, type Reply, type Turn } from '../api';
 
 export const chatState = reactive({ conversationId: '', turns: [] as Turn[], sessions: [] as { id: string; createdAt: string }[], busy: false, loading: false, error: '', sessionError: '' });
+// 纯前端意图分流：仅拦截明确要求“生成/策划/创建/发布活动”的请求，避免直接撞后端只读校验报 502。
+const QUERY_INTENT = /(怎么|如何|怎样|为什么|哪里|在哪|哪些|有什么|什么|是否|能不能|可不可以|吗[？?]?$|流程|规则|制度|条件|要求|规定|注意|通知|查询|查看|查找|检索|查阅|列出|列表|看看|已发布|报名过|报名记录|资料|文档|章程|历史|统计)/;
+const PLAN_ACTION = /(生成|策划|起草|拟定|新建|创建|发布|筹备|拟一?[个份场次]|写一?[个份]|做一?[个份]|出一?[个份]|办一?[个场次]|设计一?[个份]|组织一?[个场次]|举办一?[个场次])/;
+const PLAN_OBJECT = /(活动|方案|策划|草稿|文案)/;
+export function isActivityPlanRequest(text: string): boolean {
+  const value = text.trim();
+  if (!value || QUERY_INTENT.test(value)) return false;
+  return PLAN_ACTION.test(value) && PLAN_OBJECT.test(value);
+}
+export function isReadOnlyBoundaryError(message: string): boolean {
+  return /未先查询依据|超出只读工具范围/.test(message);
+}
 let version = 0, listVersion = 0;
 function key() { return `campus-conversation-v2:${business.user?.id}`; }
 function remember(id: string) { try { if (id) sessionStorage.setItem(key(), id); else sessionStorage.removeItem(key()); } catch { /* Durable history remains available. */ } }

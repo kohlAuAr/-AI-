@@ -13,8 +13,8 @@ const panel = ref<'chat' | 'recommendations'>('chat');
 </script>
 <template>
   <div class="community-directory community-assistant-page">
-    <header class="community-assistant-head"><span class="community-assistant-mark"><CommunityIcon name="assistant" /></span><div class="community-assistant-heading"><h1>助手</h1><p>问社团、查活动，或者让它按你的兴趣找社团。</p></div></header>
-    <nav v-if="businessMode" class="community-assistant-switch" aria-label="助手功能"><button type="button" role="tab" :aria-selected="panel === 'chat'" :class="{ selected: panel === 'chat' }" @click="panel = 'chat'">社团问答</button><button type="button" role="tab" :aria-selected="panel === 'recommendations'" :class="{ selected: panel === 'recommendations' }" @click="panel = 'recommendations'">兴趣推荐</button></nav>
+    <header class="community-assistant-head"><span class="community-assistant-mark"><CommunityIcon name="assistant" /></span><div class="community-assistant-heading"><h1>助手</h1><p>{{ businessMode && business.user?.role === 'MANAGER' ? '问答区仅支持只读查询；需要 AI 拟定活动文案并存草稿，请使用上方「活动策划」。' : '问社团、查活动，或者让它按你的兴趣找社团。' }}</p></div></header>
+    <nav v-if="businessMode" class="community-assistant-switch" aria-label="助手功能"><button type="button" role="tab" :aria-selected="panel === 'chat'" :class="{ selected: panel === 'chat' }" @click="panel = 'chat'">社团问答</button><button type="button" role="tab" :aria-selected="panel === 'recommendations'" :class="{ selected: panel === 'recommendations' }" @click="panel = 'recommendations'">兴趣推荐</button><RouterLink v-if="business.user?.role === 'MANAGER'" to="/manage/activities" class="community-assistant-plan-link">活动策划</RouterLink></nav>
     <CommunityConversation v-if="businessMode && panel === 'chat'" />
     <section v-if="businessMode" v-show="panel === 'recommendations'" class="community-assistant-section" aria-labelledby="assistant-semantic-title" :aria-busy="recommendationState.loading">
       <div class="community-section-heading"><h2 id="assistant-semantic-title">适合你的社团</h2><RouterLink to="/me">编辑兴趣<CommunityIcon name="chevron" /></RouterLink></div>
@@ -44,6 +44,5 @@ const panel = ref<'chat' | 'recommendations'>('chat');
       <template v-if="!publicPreview"><RouterLink to="/system/chat" class="community-feature-link"><span class="community-feature-icon"><CommunityIcon name="assistant" /></span><div><strong>打开资料问答</strong><p>从当前可见资料中寻找依据</p></div><CommunityIcon name="chevron" /></RouterLink><RouterLink to="/system/knowledge" class="community-feature-link"><span class="community-feature-icon"><CommunityIcon name="read" /></span><div><strong>资料知识库</strong><p>公开资料与所属社团资料</p></div><CommunityIcon name="chevron" /></RouterLink></template>
       <RouterLink v-else to="/clubs?recruiting=true" class="community-feature-link"><span class="community-feature-icon"><CommunityIcon name="join" /></span><div><strong>查看招新条件</strong><p>先了解，再申请</p></div><CommunityIcon name="chevron" /></RouterLink>
     </section>
-    <p v-if="businessMode && business.user?.role === 'MANAGER'" class="community-section-description">需要策划活动？前往<RouterLink to="/manage/activities">活动管理</RouterLink>生成参考并人工确认草稿。</p>
   </div>
 </template>

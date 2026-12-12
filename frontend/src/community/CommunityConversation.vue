@@ -1,19 +1,34 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { business, businessMode } from '../prototype/business';
-import { chatState, loadSessions, newConversation, sendQuestion } from './chat';
+import { chatState, isActivityPlanRequest, isReadOnlyBoundaryError, loadSessions, newConversation, sendQuestion } from './chat';
 import InputBox from '../paismart/InputBox.vue';
 import ConversationSidebar from '../paismart/ConversationSidebar.vue';
 import CommunityIcon from './CommunityIcon.vue';
 const props = defineProps<{ initialChannel?: 'chat' | 'assistant' }>();
-const channel = ref<'chat' | 'assistant'>(props.initialChannel || 'assistant'), question = ref(''), historyOpen = ref(false);
+const channel = ref<'chat' | 'assistant'>(props.initialChannel || 'assistant'), question = ref(''), historyOpen = ref(false), planHint = ref('');
 const messageList = ref<HTMLElement>();
+const isManager = computed(() => business.user?.role === 'MANAGER');
+const readOnlyError = computed(() => isReadOnlyBoundaryError(chatState.error));
+const planLink = computed(() => {
+  const idea = (planHint.value || question.value).trim();
+  return idea ? { path: '/manage/activities', query: { idea } } : '/manage/activities';
+});
 watch(() => chatState.turns.length, async () => { await nextTick(); messageList.value?.scrollTo({ top: messageList.value.scrollHeight }); });
-watch(() => business.user?.id, () => { question.value = ''; historyOpen.value = false; loadSessions(true); }, { flush: 'sync' });
+watch([() => business.user?.id, () => business.user?.role], () => { question.value = ''; planHint.value = ''; historyOpen.value = false; loadSessions(true); }, { flush: 'sync' });
+watch(channel, () => { planHint.value = ''; });
 onMounted(() => loadSessions(true));
-async function send() {
-  const text = question.value.trim();
+function startNewConversation() { planHint.value = ''; newConversation(); }
+async function send(force = false) {
+  const text = (force ? planHint.value || question.value : question.value).trim();
   if (!text || chatState.busy) return;
+  if (!force && isActivityPlanRequest(text)) {
+    chatState.error = '';
+    planHint.value = text;
+    await nextTick(); messageList.value?.scrollTo({ top: messageList.value.scrollHeight });
+    return;
+  }
+  planHint.value = '';
   // 立即清空输入框，让消息落到会话区再等待模型；失败时把原文回填
   question.value = '';
   const sent = await sendQuestion(text, channel.value);
@@ -28,12 +43,25 @@ const toolNames: Record<string, string> = { search_clubs: '查询社团', get_cl
     <template v-else>
       <ConversationSidebar :open="historyOpen" />
       <div class="paismart-chat-main">
-        <header class="paismart-chat-toolbar"><div class="paismart-chat-modes" role="group" aria-label="助手查询方式"><button type="button" :class="{ active: channel === 'assistant' }" :aria-pressed="channel === 'assistant'" :disabled="chatState.busy" @click="channel = 'assistant'">社团与活动</button><button type="button" :class="{ active: channel === 'chat' }" :aria-pressed="channel === 'chat'" :disabled="chatState.busy" @click="channel = 'chat'">资料问答</button></div><div class="paismart-chat-actions"><button type="button" class="paismart-show-history" :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">历史</button><button type="button" :disabled="chatState.busy || chatState.loading" @click="newConversation">新建会话</button></div></header>
+        <header class="paismart-chat-toolbar"><div class="paismart-chat-modes" role="group" aria-label="助手查询方式"><button type="button" :class="{ active: channel === 'assistant' }" :aria-pressed="channel === 'assistant'" :disabled="chatState.busy" @click="channel = 'assistant'">社团与活动</button><button type="button" :class="{ active: channel === 'chat' }" :aria-pressed="channel === 'chat'" :disabled="chatState.busy" @click="channel = 'chat'">资料问答</button></div><div class="paismart-chat-actions"><button type="button" class="paismart-show-history" :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">历史</button><button type="button" :disabled="chatState.busy || chatState.loading" @click="startNewConversation">新建会话</button></div></header>
         <div ref="messageList" class="paismart-message-list" aria-live="polite" :aria-busy="chatState.busy || chatState.loading">
           <p v-if="chatState.loading" role="status">正在读取当前账号的会话…</p>
           <div v-else-if="!chatState.turns.length" class="paismart-chat-empty"><span class="paismart-chat-mark"><CommunityIcon name="assistant" /></span><h2>有什么想了解的？</h2><p>查询社团、了解活动，或从资料里寻找答案。</p><button type="button" @click="question = '摄影社有什么招新条件？'">摄影社有什么招新条件？</button><button type="button" @click="question = '查询我报名过的活动'">查询我报名过的活动</button></div>
           <article v-for="(turn, index) in chatState.turns" :key="index" class="paismart-chat-turn"><div class="paismart-question-row"><p>{{ turn.question }}</p><span class="paismart-person-icon"><CommunityIcon name="user" /></span></div><div class="paismart-answer-row"><span class="paismart-answer-icon"><CommunityIcon name="assistant" /></span><div><h3>社团助手</h3><p class="paismart-answer-content">{{ turn.answer }}</p><small class="paismart-answer-mode">{{ turn.retrieval === 'REACT_TOOLS' ? '模型选择只读工具 · 最多 3 次调用' : turn.retrieval === 'FIXED_TOOLS' ? '本地固定工具查询 · 未启用 ReAct 模型' : turn.mode === 'LOCAL' ? '本地资料摘录 · 未调用模型' : '检索资料后由模型生成' }}</small><details v-if="turn.steps?.length"><summary>查看 {{ turn.steps.length }} 次工具查询及真实结果</summary><div v-for="(step, i) in turn.steps" :key="i"><h4>{{ toolNames[step.tool] || step.tool }}{{ step.query ? '：' + step.query : '' }}{{ step.id ? '（ID ' + step.id + '）' : '' }}</h4><pre>{{ step.observation }}</pre></div></details><details v-for="(source, i) in turn.references" :key="source.documentId + '-' + source.chunkNumber"><summary>[{{ i + 1 }}] {{ source.documentName }} · 片段 {{ source.chunkNumber + 1 }}</summary><pre>{{ source.excerpt }}</pre></details></div></div></article>
-          <p v-if="chatState.busy" class="paismart-thinking" role="status">正在查询与整理…</p><p v-if="chatState.error" class="community-error" role="alert">{{ chatState.error }}</p>
+          <p v-if="chatState.busy" class="paismart-thinking" role="status">正在查询与整理…</p>
+          <div v-if="planHint" class="community-assistant-redirect" role="status">
+            <strong>这里仅支持只读查询，不能直接生成或发布活动</strong>
+            <p v-if="isManager">活动策划在「活动管理 → 活动策划参考」使用：AI 拟好标题、介绍与流程后，由你补齐时间、地点与人数并人工确认保存草稿。</p>
+            <p v-else>活动策划与发布仅对社团负责人开放。你可以继续在这里查询社团、活动、报名记录或制度资料。</p>
+            <div class="community-assistant-redirect-actions">
+              <RouterLink v-if="isManager" :to="planLink" class="community-button">带着这句话去活动策划</RouterLink>
+              <button type="button" class="community-text-button" :disabled="chatState.busy" @click="send(true)">仍作为只读查询发送</button>
+            </div>
+          </div>
+          <div v-if="chatState.error" class="community-error" role="alert">
+            <template v-if="readOnlyError">问答助手仅支持先查询真实社团、活动或资料再作答，不支持直接创建、报名或发布。请换个具体查询问题重试。<RouterLink v-if="isManager" :to="planLink" class="community-text-link">前往活动策划</RouterLink></template>
+            <template v-else>{{ chatState.error }}</template>
+          </div>
         </div>
         <InputBox v-model="question" :busy="chatState.busy" :disabled="chatState.loading" @send="send" />
         <p class="paismart-chat-notice">业务查询使用实时只读工具，资料问答只检索你可见的资料。模型不会替你报名、审批或发布；回答仍需核对来源。</p>
