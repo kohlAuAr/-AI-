@@ -9,6 +9,18 @@ export interface ModelProfile { purpose: Purpose; revision: number; saved: boole
 export interface ModelOverview { profiles: ModelProfile[]; allowedBaseUrls: string[]; secretStorageReady: boolean }
 export const modelAdmin = reactive({ overview: null as ModelOverview | null, busy: false, loading: false, error: '', operation: '' });
 export const canManageModels = () => businessMode && business.user?.role === 'PLATFORM_ADMIN';
+// UI progress only; the server still enforces save -> revision-checked test -> activation re-test.
+// 1 = needs saving, 2 = needs a passing test, 3 = ready to activate, 4 = activated in this session.
+export function modelStage(profile: ModelProfile | undefined, dirty: boolean, activatedRevision: number | null): 1 | 2 | 3 | 4 {
+  if (!profile || dirty || !profile.saved) return 1;
+  if (!profile.tested) return 2;
+  return activatedRevision === profile.revision ? 4 : 3;
+}
+export function sameAsActive(profile: ModelProfile | undefined) {
+  if (!profile) return false;
+  const { draft, active } = profile;
+  return draft.protocol === active.protocol && draft.vendor === active.vendor && draft.baseUrl === active.baseUrl && draft.model === active.model;
+}
 let generation = 0;
 function clear() { ++generation; modelAdmin.overview = null; modelAdmin.error = ''; modelAdmin.busy = false; modelAdmin.loading = false; modelAdmin.operation = ''; }
 watch(() => [business.user?.id, business.user?.role], clear, { flush: 'sync' });

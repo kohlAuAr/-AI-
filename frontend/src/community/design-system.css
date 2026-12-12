@@ -1807,6 +1807,159 @@
   margin-inline: 24px;
 }
 
+/* 模型设置：保存 → 测试 → 启用步骤条 */
+.community-app .model-settings-form .model-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-5);
+  padding: 0;
+  list-style: none;
+}
+
+.community-app .model-settings-form .model-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--community-line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--fg-3);
+}
+
+.community-app .model-settings-form .model-steps li > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.community-app .model-settings-form .model-steps strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+
+.community-app .model-settings-form .model-steps small {
+  font-size: 12px;
+  line-height: var(--lh-meta);
+}
+
+.community-app .model-settings-form .model-step-index {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--status-muted-bg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.community-app .model-settings-form .model-steps li.current {
+  border-color: var(--brand-border);
+  background: var(--brand-tint);
+}
+
+.community-app .model-settings-form .model-steps li.current .model-step-index {
+  background: var(--brand);
+  color: #FFFFFF;
+}
+
+.community-app .model-settings-form .model-steps li.current strong {
+  color: var(--brand-hover);
+}
+
+.community-app .model-settings-form .model-steps li.done .model-step-index {
+  background: var(--status-open-bg);
+  color: var(--status-open-fg);
+}
+
+/* 模型设置：接入方式卡片 */
+.community-app .model-settings-form .model-protocol-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.community-app .model-settings-form .model-protocol-options legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+
+.community-app .model-settings-form .model-protocol-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.community-app .model-settings-form .model-protocol-option.selected {
+  border-color: var(--brand);
+  background: var(--brand-tint);
+}
+
+.community-app .model-settings-form .model-protocol-option input[type="radio"] {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--brand);
+}
+
+.community-app .model-settings-form .model-protocol-option > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.community-app .model-settings-form .model-protocol-option strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg-1);
+}
+
+.community-app .model-settings-form .model-protocol-option small {
+  font-size: 12px;
+  line-height: var(--lh-meta);
+  color: var(--fg-3);
+}
+
+.community-app .model-settings-form fieldset:disabled .model-protocol-option {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.community-app .model-settings-form .model-step-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--status-warn-bg);
+  color: var(--status-warn-fg);
+  font-size: 13px;
+  line-height: var(--lh-body);
+}
+
+.community-app .model-settings-form .model-step-hint.ready {
+  background: var(--status-open-bg);
+  color: var(--status-open-fg);
+}
+
+@media (max-width: 760px) {
+  .community-app .model-settings-form :is(.model-steps, .model-protocol-options) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 1100px) {
   .community-app .settings-grid {
     grid-template-columns: minmax(0, 1fr);

@@ -54,8 +54,27 @@ try {
   assert(html.includes('当前生效') && html.includes('待启用配置') && html.includes('检测服务并读取模型'));
   assert(html.includes('type="password"') && !html.includes('synthetic-secret-not-a-real-key'));
   assert(html.includes('云端 API') && html.includes('Embedding 模型'));
+  assert(html.includes('本地部署 · Ollama') && html.includes('关闭模型能力') && html.includes('type="radio"'), 'protocol choices render as cards with trade-offs');
+  assert(html.includes('启用步骤') && html.includes('aria-current="step"'), 'save/test/activate progress is visible');
+  assert(html.includes('启用此配置') && html.includes('重新测试') && !html.includes('保存待启用配置'), 'tested profile offers re-test and activation');
+  assert(html.includes('测试通过') && html.includes('已保存密钥（不显示原文）'), 'ready hint and stored-key placeholder are explicit');
+  overview.profiles[0].tested = false; await settings.loadModels();
+  html = await renderToString(createSSRApp(App).use(router));
+  assert(html.includes('还没有通过测试') && html.includes('重新测试'), 'untested profile explains why activation is unavailable');
+  overview.profiles[0].saved = false; await settings.loadModels();
+  html = await renderToString(createSSRApp(App).use(router));
+  assert(html.includes('保存并测试') && html.includes('尚未保存配置'), 'unsaved profile asks for save-and-test first');
+  overview.profiles[0].saved = true; overview.profiles[0].tested = true;
+  const { modelStage, sameAsActive } = settings, base = overview.profiles[0];
+  assert.equal(modelStage(base, true, null), 1, 'any unsaved edit, including a typed key, requires saving');
+  assert.equal(modelStage({ ...base, tested: false }, false, null), 2);
+  assert.equal(modelStage(base, false, null), 3);
+  assert.equal(modelStage(base, false, base.revision), 4);
+  assert.equal(modelStage({ ...base, revision: 2 }, false, 1), 3, 'activation memory is tied to the exact revision');
+  assert.equal(sameAsActive(base), true);
+  assert.equal(sameAsActive({ ...base, draft: { ...choice, model: 'other-model' } }), false);
   business.user = student;
   html = await renderToString(createSSRApp(App).use(router));
   assert(html.includes('请使用平台管理员账号')); assert(!html.includes('model-key'));
-  console.log('PASS model settings: admin-only calls, CSRF, busy guard, failed activation, synchronous clearing, late-response fencing and real Vue/Naive UI SSR. Not browser or provider quality acceptance.');
+  console.log('PASS model settings: admin-only calls, CSRF, busy guard, failed activation, synchronous clearing, late-response fencing, save/test/activate progress hints and real Vue/Naive UI SSR. Not browser or provider quality acceptance.');
 } finally { await server.close(); }

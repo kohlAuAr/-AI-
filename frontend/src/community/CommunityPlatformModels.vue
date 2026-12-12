@@ -3,7 +3,7 @@ import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { NButton, NTag } from 'naive-ui';
 import { business, businessMode } from '../prototype/business';
 import { displayTime } from '../api';
-import { modelAdmin, canManageModels, loadModels, modelOperation, releaseModels, type Purpose, type Protocol, type ModelProfile } from './platformModels';
+import { modelAdmin, canManageModels, loadModels, modelOperation, releaseModels, modelStage, sameAsActive, type Purpose, type Protocol, type ModelProfile } from './platformModels';
 import CommunityDialog from './CommunityDialog.vue';
 const allowed = computed(canManageModels), selected = ref<Purpose>('CHAT');
 const profile = computed(() => modelAdmin.overview?.profiles.find(p => p.purpose === selected.value));
@@ -19,12 +19,35 @@ const labels = { CHAT: '聊天模型', EMBEDDING: 'Embedding 模型' };
 const protocols = { NONE: '关闭模型能力', OLLAMA: '本地部署 · Ollama', OPENAI: '云端 API · OpenAI 兼容' };
 let scope = 0;
 const dirty = computed(() => !!profile.value && (form.protocol !== profile.value.draft.protocol || form.vendor !== profile.value.draft.vendor || form.baseUrl !== profile.value.draft.baseUrl || form.model !== profile.value.draft.model || !!form.apiKey));
+// Remembered per purpose only for this page visit; it never replaces the server's revision checks.
+const activatedRevision = reactive<Record<Purpose, number | null>>({ CHAT: null, EMBEDDING: null });
+const stage = computed(() => modelStage(profile.value, dirty.value, activatedRevision[selected.value]));
+const steps = [
+  { title: '保存', text: '加密存为待启用配置，学生不受影响' },
+  { title: '测试', text: '发送固定测试文本，确认能连通' },
+  { title: '启用', text: '启用前再次复测，失败则保留原配置' },
+];
+const protocolOptions = computed(() => [
+  { value: 'OLLAMA' as Protocol, title: '本地部署 · Ollama', text: '免费，数据留在本校服务器；能力取决于本地硬件和模型规模。' },
+  { value: 'OPENAI' as Protocol, title: '云端 API · OpenAI 兼容', text: '能力更强；按调用计费，问题和检索片段会发送给服务商。' },
+  { value: 'NONE' as Protocol, title: '关闭模型能力', text: selected.value === 'CHAT' ? '不调用模型，只保留关键词摘录与固定查询。' : '不调用模型；兴趣推荐暂不可用，资料只按关键词检索。' },
+]);
+const keyKept = computed(() => !!profile.value?.draft.keyConfigured && form.protocol === profile.value.draft.protocol && form.baseUrl === profile.value.draft.baseUrl);
+const keyPlaceholder = computed(() => keyKept.value ? '已保存密钥（不显示原文）。留空继续使用，填写则替换' : form.protocol === 'OPENAI' ? '请输入服务商提供的 API Key' : '直连 Ollama 通常留空');
+const primaryLabel = computed(() => stage.value === 1 ? '保存并测试' : '重新测试');
+const hint = computed(() => {
+  if (modelAdmin.busy) return modelAdmin.operation.endsWith('/save') ? '正在加密保存配置…' : modelAdmin.operation.endsWith('/test') ? '正在测试连通，云端可能需要几秒…' : '正在处理…';
+  if (stage.value === 1) return dirty.value ? '你修改了配置。点「保存并测试」，通过后才能启用；在此之前学生仍使用当前生效配置。' : '尚未保存配置，请先点「保存并测试」。';
+  if (stage.value === 2) return '配置已保存，但还没有通过测试，暂时不能启用。可点「重新测试」，或修改后再保存并测试。';
+  if (stage.value === 4) return '已启用，后续新请求使用这套配置。';
+  return sameAsActive(profile.value) ? '测试通过。如果刚更换了密钥，点「启用此配置」才会生效；没有改动时，当前已在使用这套配置。' : '测试通过，点「启用此配置」即可切换为生效配置。';
+});
 function reset() {
   const value = profile.value?.draft;
   Object.assign(form, value ? { protocol: value.protocol, vendor: value.vendor, baseUrl: value.baseUrl, model: value.model, apiKey: '' } : { protocol: 'OLLAMA', vendor: 'Ollama', baseUrl: defaultOllamaUrl(), model: '', apiKey: '' });
   installed.value = []; notice.value = ''; confirmation.value = false; reindex.value = false; cloud.value = false;
 }
-watch(() => [business.user?.id, business.user?.role], () => { ++scope; form.apiKey = ''; reset(); void loadModels(); }, { immediate: true, flush: 'sync' });
+watch(() => [business.user?.id, business.user?.role], () => { ++scope; form.apiKey = ''; activatedRevision.CHAT = null; activatedRevision.EMBEDDING = null; reset(); void loadModels(); }, { immediate: true, flush: 'sync' });
 watch(profile, reset, { flush: 'sync' });
 onUnmounted(() => { ++scope; form.apiKey = ''; releaseModels(); });
 function protocolChanged() {
@@ -43,25 +66,30 @@ async function discover() {
   if (ticket !== scope) return;
   if (result) { installed.value = result.models; notice.value = result.models.length ? `服务已连接，发现 ${result.models.length} 个已安装模型。请选择后进行推理测试。` : '服务已连接，但没有已安装模型。请在服务器安装模型后重新检测。'; }
 }
-async function save() {
-  const ticket = scope, input = { ...form, revision: profile.value?.revision ?? 0 };
-  form.apiKey = '';
-  const result = await modelOperation<ModelProfile>(`${selected.value}/save`, input);
-  if (ticket !== scope) return;
-  if (result && modelAdmin.overview) { modelAdmin.overview.profiles = modelAdmin.overview.profiles.map(p => p.purpose === result.purpose ? result : p); notice.value = '待启用配置已保存，学生仍使用原配置。请测试后再启用。'; }
-}
-async function test() {
+// One click for the admin, still two server calls: save creates a new revision, then that exact revision is tested.
+async function saveAndTest() {
   const ticket = scope;
+  if (stage.value === 1) {
+    const input = { ...form, revision: profile.value?.revision ?? 0 };
+    form.apiKey = '';
+    const result = await modelOperation<ModelProfile>(`${selected.value}/save`, input);
+    if (ticket !== scope) return;
+    if (!result || !modelAdmin.overview) { if (input.apiKey) notice.value = '保存失败，为安全起见已清空输入的密钥，请修正后重新填写。'; return; }
+    modelAdmin.overview.profiles = modelAdmin.overview.profiles.map(p => p.purpose === result.purpose ? result : p);
+  }
+  await test(ticket);
+}
+async function test(ticket = scope) {
   const result = await modelOperation<{ ok: boolean; notice: string; dimension?: number }>(`${selected.value}/test`, { revision: profile.value?.revision });
   if (ticket !== scope) return;
   if (profile.value) profile.value.tested = !!result;
-  if (result) notice.value = result.notice + (result.dimension ? ` 向量维度：${result.dimension}。` : '');
+  notice.value = result ? `${result.notice}${result.dimension ? ` 向量维度：${result.dimension}。` : ''} 现在可以点「启用此配置」。` : '配置已保存，但测试未通过，学生仍使用原配置。请检查地址、模型 ID 或密钥。';
 }
 async function activate() {
   const ticket = scope;
   const result = await modelOperation<ModelProfile>(`${selected.value}/activate`, { revision: profile.value?.revision, acknowledgeReindex: reindex.value, acknowledgeCloud: cloud.value });
   if (ticket !== scope) return;
-  if (result && modelAdmin.overview) { modelAdmin.overview.profiles = modelAdmin.overview.profiles.map(p => p.purpose === result.purpose ? result : p); confirmation.value = false; notice.value = '配置已启用，后续新请求使用新配置。'; }
+  if (result && modelAdmin.overview) { modelAdmin.overview.profiles = modelAdmin.overview.profiles.map(p => p.purpose === result.purpose ? result : p); activatedRevision[result.purpose] = result.revision; confirmation.value = false; notice.value = '配置已启用，后续新请求使用新配置。'; }
   else if (profile.value) { profile.value.tested = false; if (modelAdmin.error) modelAdmin.error += '。请重新读取当前生效配置核对结果；网络中断不代表服务器一定未切换。'; }
 }
 </script>
@@ -76,9 +104,10 @@ async function activate() {
       <p v-if="modelAdmin.loading" role="status">正在读取平台配置…</p><p v-if="modelAdmin.error" class="community-error" role="alert">{{ modelAdmin.error }}</p>
       <template v-if="profile">
         <section class="model-active-summary" aria-labelledby="model-active-title"><div><h2 id="model-active-title">当前生效</h2><NTag :type="profile.active.protocol === 'NONE' ? 'default' : 'success'" size="small">{{ protocols[profile.active.protocol] }}</NTag></div><strong>{{ profile.active.model || '未启用模型' }}</strong><p>{{ profile.active.baseUrl || '不调用模型服务' }}</p><small>{{ profile.activatedAt ? '上次启用：' + displayTime(profile.activatedAt) : '来源：服务器部署配置' }}。连接状态请通过测试确认。</small></section>
-        <form class="model-settings-form" @submit.prevent="save"><h2>待启用配置</h2><p>{{ selected === 'CHAT' ? '用于问答和活动策划。关闭后保留本地摘录与固定查询，不是本地大模型。' : '用于兴趣匹配和资料向量检索，可与聊天模型使用不同服务。' }}</p>
+        <form class="model-settings-form" @submit.prevent="saveAndTest"><h2>待启用配置</h2><p>{{ selected === 'CHAT' ? '用于问答和活动策划。关闭后保留本地摘录与固定查询，不是本地大模型。' : '用于兴趣匹配和资料向量检索，可与聊天模型使用不同服务。' }}</p>
+          <ol class="model-steps" aria-label="启用步骤"><li v-for="(step, index) in steps" :key="step.title" :class="{ done: stage > index + 1, current: stage === index + 1 }" :aria-current="stage === index + 1 ? 'step' : undefined"><span class="model-step-index" aria-hidden="true">{{ stage > index + 1 ? '✓' : index + 1 }}</span><span><strong>{{ step.title }}</strong><small>{{ step.text }}</small></span></li></ol>
           <fieldset :disabled="modelAdmin.busy || modelAdmin.loading">
-            <label for="model-protocol">接入方式<select id="model-protocol" v-model="form.protocol" @change="protocolChanged"><option value="OLLAMA">本地部署 · Ollama</option><option value="OPENAI">云端 API · OpenAI 兼容</option><option value="NONE">关闭模型能力</option></select></label>
+            <fieldset class="model-protocol-options"><legend>接入方式</legend><label v-for="option in protocolOptions" :key="option.value" class="model-protocol-option" :class="{ selected: form.protocol === option.value }"><input v-model="form.protocol" type="radio" name="model-protocol" :value="option.value" @change="protocolChanged" /><span><strong>{{ option.title }}</strong><small>{{ option.text }}</small></span></label></fieldset>
             <template v-if="form.protocol !== 'NONE'">
               <label v-if="form.protocol === 'OPENAI'" for="model-vendor">服务商<select id="model-vendor" v-model="form.vendor" @change="vendorChanged"><option v-if="form.vendor && !['自定义兼容服务', '千问', 'GLM', 'DeepSeek'].includes(form.vendor)" :value="form.vendor">{{ form.vendor }}</option><option>自定义兼容服务</option><option>千问</option><option>GLM</option><option>DeepSeek</option></select></label>
               <label for="model-url">服务基础地址<input id="model-url" v-model="form.baseUrl" required maxlength="400" type="url" :placeholder="defaultOllamaUrl()" @input="installed = []; notice = ''; form.apiKey = ''" /></label>
@@ -86,11 +115,12 @@ async function activate() {
               <NButton v-if="form.protocol === 'OLLAMA'" secondary :disabled="!form.baseUrl || modelAdmin.busy" :loading="modelAdmin.operation === 'discover'" @click="discover">检测服务并读取模型</NButton>
               <label v-if="installed.length" for="installed-model">已安装模型<select id="installed-model" v-model="form.model"><option value="" disabled>请选择模型（仍需测试用途是否匹配）</option><option v-for="name in installed" :key="name" :value="name">{{ name }}</option></select></label>
               <label for="model-name">模型 ID<input id="model-name" v-model="form.model" required maxlength="120" placeholder="填写或从已安装列表选择" /></label>
-              <label for="model-key">{{ form.protocol === 'OPENAI' ? 'API Key' : '服务访问密钥（直连 Ollama 通常留空）' }}<input id="model-key" v-model="form.apiKey" type="password" autocomplete="new-password" maxlength="4096" placeholder="留空保留同地址已保存密钥；更换地址需重新填写" /></label>
-              <p class="model-field-help">{{ profile.draft.keyConfigured ? '同地址已配置密钥，保存后不回显原文。' : '尚未配置密钥。' }} {{ modelAdmin.overview?.secretStorageReady ? '密钥在 AI 数据库加密保存。' : '服务器尚未配置加密主密钥，不能保存新密钥，请部署人员运行初始化脚本。' }}</p>
+              <label for="model-key">{{ form.protocol === 'OPENAI' ? 'API Key' : '服务访问密钥（直连 Ollama 通常留空）' }}<input id="model-key" v-model="form.apiKey" type="password" autocomplete="new-password" maxlength="4096" :placeholder="keyPlaceholder" /></label>
+              <p class="model-field-help">{{ keyKept ? '已保存过密钥，出于安全不回显原文；更换服务地址后需重新填写。' : profile.draft.keyConfigured ? '更换了接入方式或地址，需要重新填写密钥。' : '尚未配置密钥。' }} {{ modelAdmin.overview?.secretStorageReady ? '密钥在 AI 数据库加密保存。' : '服务器尚未配置加密主密钥，不能保存新密钥，请部署人员运行初始化脚本。' }}</p>
               <p v-if="form.protocol === 'OPENAI'" class="model-field-help">测试及启用前复测会调用云端，可能产生少量费用。测试仅发送固定测试文本；启用后的学生问题和检索上下文可能发送给服务商。</p>
             </template>
-            <div class="model-settings-actions"><NButton attr-type="submit" :disabled="modelAdmin.busy" :loading="modelAdmin.operation.endsWith('/save')">保存待启用配置</NButton><NButton :disabled="!profile.saved || dirty || modelAdmin.busy" :loading="modelAdmin.operation.endsWith('/test')" @click="test">测试已保存配置</NButton><NButton type="primary" :disabled="!profile.saved || !profile.tested || dirty || modelAdmin.busy" @click="confirmation = true">启用此配置</NButton></div>
+            <div class="model-settings-actions"><NButton attr-type="submit" :disabled="modelAdmin.busy" :loading="modelAdmin.operation.endsWith('/save') || modelAdmin.operation.endsWith('/test')">{{ primaryLabel }}</NButton><NButton type="primary" :disabled="stage !== 3 || modelAdmin.busy" @click="confirmation = true">启用此配置</NButton></div>
+            <p class="model-step-hint" :class="{ ready: stage === 3 || stage === 4 }" role="status">{{ hint }}</p>
           </fieldset>
         </form>
         <p v-if="notice" class="model-operation-notice" role="status">{{ notice }}</p>
