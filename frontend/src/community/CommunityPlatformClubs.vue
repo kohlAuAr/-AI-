@@ -82,37 +82,59 @@ onMounted(loadCandidates);
 </script>
 
 <template>
-  <div class="community-directory">
+  <div class="community-directory ws-page">
     <div class="community-page-title"><h1>新建社团</h1><RouterLink to="/platform/banners">首页内容管理<CommunityIcon name="chevron" /></RouterLink></div>
+    <p class="community-page-intro">平台管理员先开通社团负责人账号，再新建社团并指定首任负责人；学生账号不能直接提升为负责人。</p>
     <p v-if="!allowed" class="community-list-message">请使用平台管理员账号登录。</p>
     <template v-else>
-      
-      <p v-if="error" class="community-error" role="alert">{{ error }}</p>
-      <div v-if="created" class="community-success" role="status">已创建「{{ created.name }}」，负责人已就位，成员 1 人。</div>
-      <section class="platform-manager-block"><h2>新建负责人账号</h2><form class="platform-manager-form" @submit.prevent="createManager"><label>账号名<input v-model="managerForm.username" required pattern="[a-z0-9_]{3,32}" maxlength="32" placeholder="小写字母或数字" /></label><label>姓名<input v-model="managerForm.name" required maxlength="40" /></label><label>初始密码<input v-model="managerForm.password" required minlength="3" maxlength="72" /></label><button type="submit" class="community-button secondary" :disabled="managerBusy">{{ managerBusy ? '正在创建…' : '创建账号' }}</button></form></section><form class="club-settings-form platform-club-form" @submit.prevent="submit">
-        <div class="settings-grid">
-          <div>
+      <p v-if="error" class="community-error ws-section-pad" role="alert">{{ error }}</p>
+      <div v-if="created" class="ws-ai-status ws-section-pad" role="status">已创建「{{ created.name }}」，负责人已就位，成员 1 人。</div>
+
+      <section class="ws-card">
+        <div class="ws-card-head" style="margin-bottom: 14px">
+          <div class="ws-card-title-group">
+            <span class="ws-badge is-info no-dot">步骤 1</span>
+            <h2>新建负责人账号</h2>
+          </div>
+          <span class="ws-badge is-sky no-dot">当前可选负责人 {{ candidates.length }} 人</span>
+        </div>
+        <form class="platform-manager-form" style="max-width: 640px" @submit.prevent="createManager">
+          <label>账号名<input v-model="managerForm.username" required pattern="[a-z0-9_]{3,32}" maxlength="32" placeholder="小写字母或数字" /></label>
+          <label>姓名<input v-model="managerForm.name" required maxlength="40" /></label>
+          <label>初始密码<input v-model="managerForm.password" required minlength="3" maxlength="72" /></label>
+          <button type="submit" class="community-button secondary" :disabled="managerBusy">{{ managerBusy ? '正在创建…' : '创建账号' }}</button>
+        </form>
+      </section>
+
+      <section class="ws-card">
+        <div class="ws-card-head" style="margin-bottom: 14px">
+          <div class="ws-card-title-group">
+            <span class="ws-badge is-info no-dot">步骤 2</span>
+            <h2>填写社团档案并指定首任负责人</h2>
+          </div>
+        </div>
+        <form class="club-settings-form" style="max-width: 640px" @submit.prevent="submit">
+          <div class="ws-settings-grid-fields">
             <label>社团名称<input v-model="form.name" required maxlength="100" placeholder="例如：电影社" /></label>
             <label>社团类别<input v-model="form.category" required maxlength="40" placeholder="文化艺术 / 科技实践 / 运动户外 / 公益服务" /></label>
             <label>所属校区<input v-model="form.campus" required maxlength="100" /></label>
             <label>兴趣标签<input v-model="form.tags" maxlength="255" placeholder="逗号分隔，例如：电影,观影" /></label>
-            <label>社团介绍<textarea v-model="form.description" required maxlength="2000" rows="4" placeholder="一两句话说明社团做什么" /></label>
-            <label>招新条件<textarea v-model="form.requirements" maxlength="500" rows="2" /></label>
+            <label class="wide">社团介绍<textarea v-model="form.description" required maxlength="2000" rows="4" placeholder="一两句话说明社团做什么" /></label>
+            <label class="wide">招新条件<textarea v-model="form.requirements" maxlength="500" rows="2" /></label>
             <label>活动时间<input v-model="form.schedule" maxlength="200" /></label>
             <label>活动地点<input v-model="form.place" maxlength="200" /></label>
-            <label>负责人
+            <label class="wide">负责人
               <select v-model.number="form.managerAccountId" :disabled="loading || !candidates.length" required>
                 <option :value="null">{{ loading ? '正在读取…' : candidates.length ? '请选择负责人账号' : '没有可用的负责人账号' }}</option>
                 <option v-for="item in candidates" :key="item.id" :value="item.id">{{ item.name }}（{{ item.username }}）</option>
               </select>
             </label>
-            
-            <div class="community-dialog-actions">
-              <button type="submit" class="community-button" :disabled="saving || !candidates.length">{{ saving ? '正在创建…' : '创建社团' }}</button>
-            </div>
           </div>
-        </div>
-      </form>
+          <div class="ws-actions" style="margin-top: 16px">
+            <button type="submit" class="community-button" :disabled="saving || !candidates.length">{{ saving ? '正在创建…' : '创建社团' }}</button>
+          </div>
+        </form>
+      </section>
     </template>
   </div>
 </template>

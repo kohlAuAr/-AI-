@@ -35,32 +35,116 @@ function toggleInterest(tag: string) { const i = selectedInterests.value.indexOf
 function saveInterests() { state.profile.interests = [...selectedInterests.value]; modal.value = ''; toast('兴趣偏好已保存，仅用于原型标签筛选'); }
 </script>
 <template>
-  <div class="community-directory community-personal-page">
+  <div class="community-directory community-personal-page ws-page">
     <div class="community-page-title"><h1>我的</h1><RouterLink to="/messages">消息中心<CommunityIcon name="chevron" /></RouterLink></div>
-    <div v-if="businessMode && business.error" class="community-list-message" role="alert"><h3>记录暂时无法读取</h3><p>{{ business.error }}。真实业务不可用时不会自动切换成模拟申请。</p><button type="button" @click="refresh">重新加载</button></div>
+    <div v-if="businessMode && business.error" class="community-list-message" role="alert"><h3>记录暂时无法读取</h3><p>{{ business.error }}。真实业务不可用时不会自动切换成模拟申请。</p><button type="button" class="community-button secondary" @click="refresh">重新加载</button></div>
     <div v-if="!user" class="community-list-message"><h2>登录后查看你的申请与社团</h2><p>登录后，在这里查看报名和审核进度。</p><RouterLink to="/login" class="community-button">前往登录</RouterLink></div>
     <template v-else>
-      <RouterLink v-if="businessMode && business.user?.role === 'PLATFORM_ADMIN'" to="/platform/banners" class="community-help-row"><CommunityIcon name="home" /><strong>首页内容管理</strong><CommunityIcon name="chevron" /></RouterLink>
-      <RouterLink v-if="businessMode && business.user?.role === 'PLATFORM_ADMIN'" to="/platform/models" class="community-help-row"><CommunityIcon name="assistant" /><strong>AI 服务设置</strong><CommunityIcon name="chevron" /></RouterLink>
-      <section class="community-profile-summary"><span class="community-profile-avatar">{{ user.name.slice(0, 1) }}</span><div><h2>你好，{{ user.name }}。</h2><p>{{ user.major }}</p><span>{{ accountLabel }}</span></div><button v-if="businessMode" type="button" class="community-text-button" :disabled="business.loading || !profile" @click="modal = 'profile'">编辑资料</button><button v-else type="button" class="community-text-button" @click="selectedInterests = [...state.profile.interests]; modal = 'interests'">编辑兴趣</button></section>
-      <template v-if="businessMode && profile && business.user?.role !== 'PLATFORM_ADMIN'"><div class="community-profile-interests"><button v-for="tag in profile.interests" :key="tag" type="button" class="community-interest-chip" :disabled="business.loading" title="修改兴趣" @click="modal = 'profile'">{{ tag }}</button><button v-if="!profile.interests.length" type="button" class="community-interest-chip is-empty" :disabled="business.loading" @click="modal = 'profile'">尚未选择兴趣 · 点此选择</button></div><p class="community-profile-time"><button type="button" class="community-text-button" :disabled="business.loading" @click="modal = 'profile'">空闲时间：{{ profile.availableTime || '尚未填写' }}</button></p></template>
-      <section v-if="businessMode && profile && business.user?.role !== 'PLATFORM_ADMIN'" class="community-interest-card">
-        <div class="community-interest-card-title"><span>兴趣描述</span><button type="button" class="community-text-button" :disabled="business.loading" @click="modal = 'profile'">{{ profile.interestDescription ? '修改' : '去填写' }}</button></div>
-        <p v-if="profile.interestDescription">{{ profile.interestDescription }}</p>
-        <p v-else class="is-empty">还没写。用一两句话说说想学什么、喜欢参加什么活动，助手的推荐会更准。</p>
+      <div v-if="businessMode && business.user?.role === 'PLATFORM_ADMIN'" class="ws-section-pad" style="display: grid; gap: 8px">
+        <RouterLink to="/platform/banners" class="community-help-row"><CommunityIcon name="home" /><strong>首页内容管理</strong><CommunityIcon name="chevron" /></RouterLink>
+        <RouterLink to="/platform/models" class="community-help-row"><CommunityIcon name="assistant" /><strong>AI 服务设置</strong><CommunityIcon name="chevron" /></RouterLink>
+      </div>
+
+      <section class="community-profile-summary">
+        <span class="community-profile-avatar">{{ user.name.slice(0, 1) }}</span>
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+            <h2>你好，{{ user.name }}。</h2>
+            <span class="ws-badge is-info no-dot">{{ accountLabel }}</span>
+          </div>
+          <p>{{ user.major }}</p>
+        </div>
+        <div class="ws-actions is-right">
+          <button v-if="businessMode" type="button" class="community-button secondary" :disabled="business.loading || !profile" @click="modal = 'profile'">编辑资料</button>
+          <button v-else type="button" class="community-button secondary" @click="selectedInterests = [...state.profile.interests]; modal = 'interests'">编辑兴趣</button>
+          <button v-if="businessMode" type="button" class="community-text-button" @click="modal = 'password'">修改密码</button>
+          <button v-if="businessMode" type="button" class="community-text-button" :disabled="business.loading || activityState.loading" @click="refresh">刷新记录</button>
+        </div>
       </section>
-      <div v-if="businessMode" class="community-profile-refresh"><button type="button" class="community-text-button" @click="modal = 'password'">修改密码</button><button type="button" class="community-text-button" :disabled="business.loading || activityState.loading" @click="refresh">刷新记录</button></div>
+
+      <template v-if="businessMode && profile && business.user?.role !== 'PLATFORM_ADMIN'">
+        <div class="community-profile-interests">
+          <button v-for="tag in profile.interests" :key="tag" type="button" class="community-interest-chip" :disabled="business.loading" title="修改兴趣" @click="modal = 'profile'">{{ tag }}</button>
+          <button v-if="!profile.interests.length" type="button" class="community-interest-chip is-empty" :disabled="business.loading" @click="modal = 'profile'">尚未选择兴趣 · 点此选择</button>
+          <button type="button" class="community-text-button" :disabled="business.loading" @click="modal = 'profile'">空闲时间：{{ profile.availableTime || '尚未填写' }}</button>
+        </div>
+        <section class="community-interest-card">
+          <div class="community-interest-card-title"><span>兴趣描述（用于智能社团推荐）</span><button type="button" class="community-text-button" :disabled="business.loading" @click="modal = 'profile'">{{ profile.interestDescription ? '修改' : '去填写' }}</button></div>
+          <p v-if="profile.interestDescription">{{ profile.interestDescription }}</p>
+          <p v-else class="is-empty">还没写。用一两句话说说想学什么、喜欢参加什么活动，助手的推荐会更准。</p>
+        </section>
+      </template>
       <div v-if="!businessMode" class="community-profile-interests"><span v-for="tag in state.profile.interests" :key="tag">{{ tag }}</span></div>
-      <div class="community-profile-counts"><button type="button" @click="tab = 'memberships'"><strong>{{ memberships.length }}</strong><span>已加入社团</span></button><button type="button" @click="tab = 'applications'"><strong>{{ applications.filter(a => a.status === 'pending').length }}</strong><span>待审核申请</span></button><button type="button" @click="tab = 'registrations'"><strong>{{ registrations.filter(r => r.status === 'REGISTERED').length }}</strong><span>已报名活动</span></button><button type="button" @click="tab = 'favorites'"><strong>{{ favorites.length }}</strong><span>{{ businessMode ? '账号收藏' : '本地收藏' }}</span></button></div>
+
+      <div class="ws-kpi-grid" aria-label="个人记录概览">
+        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'memberships' }" @click="tab = 'memberships'"><span class="ws-kpi-label">已加入社团</span><strong class="ws-kpi-value is-brand">{{ memberships.length }}</strong></button>
+        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'applications' }" @click="tab = 'applications'"><span class="ws-kpi-label">待审核申请</span><strong class="ws-kpi-value" :class="applications.filter(a => a.status === 'pending').length ? 'is-warn' : ''">{{ applications.filter(a => a.status === 'pending').length }}</strong></button>
+        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'registrations' }" @click="tab = 'registrations'"><span class="ws-kpi-label">已报名活动</span><strong class="ws-kpi-value is-sky">{{ registrations.filter(r => r.status === 'REGISTERED').length }}</strong></button>
+        <button type="button" class="ws-kpi-card is-clickable" :class="{ 'is-active': tab === 'favorites' }" @click="tab = 'favorites'"><span class="ws-kpi-label">{{ businessMode ? '账号收藏' : '本地收藏' }}</span><strong class="ws-kpi-value is-success">{{ favorites.length }}</strong></button>
+      </div>
+
       <div class="community-category-tabs community-personal-tabs" role="group" aria-label="我的记录"><button v-for="item in tabs" :key="item.id" type="button" :aria-pressed="tab === item.id" :class="{ active: tab === item.id }" @click="tab = item.id">{{ item.label }}</button></div>
       <section class="community-personal-records" :aria-label="tabs.find(t => t.id === tab)?.label">
         <p v-if="businessMode && business.loading" class="community-list-loading" role="status">正在读取记录…</p>
-        <template v-else-if="tab === 'applications'"><article v-for="item in applications" :key="item.id" class="community-record-row"><div class="community-record-copy"><div class="community-record-heading"><h3>{{ clubCatalog.find(c => c.id === item.clubId)?.name }}</h3><span class="community-record-status" :class="{ muted: item.status !== 'approved' && item.status !== 'pending' }">{{ statusLabels[item.status] }}</span></div><p>{{ item.reason }}</p><p v-if="item.feedback">审核意见：{{ item.feedback }}</p><time>{{ item.date }}</time><div class="community-record-actions"><RouterLink :to="`/clubs/${item.clubId}`" class="community-text-link">社团详情<CommunityIcon name="chevron" /></RouterLink><button v-if="item.status === 'pending'" type="button" class="community-text-button" :disabled="businessMode && business.saving" @click="withdrawing = item.id">撤回申请</button></div></div></article><div v-if="!applications.length && !business.error" class="community-list-message"><h3>还没有入社申请</h3><p>找到感兴趣的社团，提交申请后可以在这里查看结果。</p><RouterLink to="/recruitment" class="community-text-link">看看招新社团<CommunityIcon name="chevron" /></RouterLink></div></template>
-        <template v-else-if="tab === 'memberships'"><RouterLink v-for="item in memberships" :key="item.id" :to="`/clubs/${item.clubId}`" class="community-record-row"><span class="community-small-cover" :class="`cover-${item.clubId}`"><CommunityIcon :name="item.clubId" /></span><div class="community-record-copy"><h3>{{ clubCatalog.find(c => c.id === item.clubId)?.name }}</h3><p>{{ item.date }} 加入</p></div><span class="community-record-status">{{ item.role === 'MANAGER' ? '负责人' : '社团成员' }}</span></RouterLink><div v-if="!memberships.length && !business.error" class="community-list-message"><h3>暂未加入社团</h3><p>负责人通过申请后，这里会出现你的社团。</p><RouterLink v-if="!businessMode" to="/manage/recruitment" class="community-text-link">体验负责人审核</RouterLink></div></template>
-        <template v-else-if="tab === 'registrations'"><div v-if="businessMode && activityState.error" class="community-list-message" role="alert"><h3>报名记录暂时无法读取</h3><p>{{ activityState.error }}</p><button type="button" @click="refreshActivities">重新加载报名</button></div><p v-else-if="businessMode && activityState.loading" class="community-list-loading" role="status">正在读取报名…</p><template v-else><RouterLink v-for="item in registrations" :key="item.id" :to="`/activities/${item.activityId}`" class="community-record-row"><div class="community-record-copy"><h3>{{ item.title }}</h3><p>{{ item.time }}</p><p>{{ item.location }}</p><p v-if="item.checkedInAt">签到时间：{{ activityTime(item.checkedInAt) }}</p></div><span class="community-record-status" :class="{ muted: item.status !== 'REGISTERED' }">{{ item.status !== 'REGISTERED' ? '已取消' : item.checkedInAt ? '已签到' : '已报名 · 未签到' }}</span></RouterLink><div v-if="!registrations.length" class="community-list-message"><h3>暂无活动报名</h3><p>报名后可以在这里查看活动时间和地点。</p><RouterLink to="/activities" class="community-text-link">看看近期活动</RouterLink></div></template></template>
-        <template v-else><p class="community-section-description">{{ businessMode ? '收藏保存在当前账号，登录后可读取。' : '收藏仅保存在当前浏览器。' }}</p><RouterLink v-for="item in favorites" :key="item.id" :to="`/clubs/${item.id}`" class="community-record-row"><span class="community-small-cover" :class="`cover-${item.id}`"><CommunityIcon :name="item.id" /></span><div class="community-record-copy"><h3>{{ item.name }}</h3><p>{{ item.description }}</p></div><CommunityIcon name="chevron" /></RouterLink><div v-if="!favorites.length" class="community-list-message"><h3>暂无收藏社团</h3><p>在社团列表点击收藏图标，稍后再回来看看。</p><RouterLink to="/clubs" class="community-text-link">浏览社团</RouterLink></div></template>
+        <template v-else-if="tab === 'applications'">
+          <article v-for="item in applications" :key="item.id" class="community-record-row">
+            <div class="community-record-copy">
+              <div class="community-record-heading">
+                <h3>{{ clubCatalog.find(c => c.id === item.clubId)?.name }}</h3>
+                <span class="ws-badge" :class="item.status === 'approved' ? 'is-success' : item.status === 'pending' ? 'is-warn' : 'is-muted'">{{ statusLabels[item.status] }}</span>
+              </div>
+              <p>{{ item.reason }}</p>
+              <p v-if="item.feedback" class="ws-applicant-feedback">审核意见：{{ item.feedback }}</p>
+              <div class="ws-actions" style="justify-content: space-between">
+                <time>{{ item.date }}</time>
+                <div class="ws-actions is-right">
+                  <RouterLink :to="`/clubs/${item.clubId}`" class="community-text-link">社团详情<CommunityIcon name="chevron" /></RouterLink>
+                  <button v-if="item.status === 'pending'" type="button" class="ws-danger-link" :disabled="businessMode && business.saving" @click="withdrawing = item.id">撤回申请</button>
+                </div>
+              </div>
+            </div>
+          </article>
+          <div v-if="!applications.length && !business.error" class="community-list-message"><h3>还没有入社申请</h3><p>找到感兴趣的社团，提交申请后可以在这里查看结果。</p><RouterLink to="/recruitment" class="community-text-link">看看招新社团<CommunityIcon name="chevron" /></RouterLink></div>
+        </template>
+        <template v-else-if="tab === 'memberships'">
+          <RouterLink v-for="item in memberships" :key="item.id" :to="`/clubs/${item.clubId}`" class="community-record-row">
+            <span class="community-small-cover" :class="`cover-${item.clubId}`"><CommunityIcon :name="item.clubId" /></span>
+            <div class="community-record-copy"><h3>{{ clubCatalog.find(c => c.id === item.clubId)?.name }}</h3><p>{{ item.date }} 加入</p></div>
+            <span class="ws-badge" :class="item.role === 'MANAGER' ? 'is-info' : 'is-success'">{{ item.role === 'MANAGER' ? '负责人' : '社团成员' }}</span>
+          </RouterLink>
+          <div v-if="!memberships.length && !business.error" class="community-list-message"><h3>暂未加入社团</h3><p>负责人通过申请后，这里会出现你的社团。</p><RouterLink v-if="!businessMode" to="/manage/recruitment" class="community-text-link">体验负责人审核</RouterLink></div>
+        </template>
+        <template v-else-if="tab === 'registrations'">
+          <div v-if="businessMode && activityState.error" class="community-list-message" role="alert"><h3>报名记录暂时无法读取</h3><p>{{ activityState.error }}</p><button type="button" class="community-button secondary" @click="refreshActivities">重新加载报名</button></div>
+          <p v-else-if="businessMode && activityState.loading" class="community-list-loading" role="status">正在读取报名…</p>
+          <template v-else>
+            <RouterLink v-for="item in registrations" :key="item.id" :to="`/activities/${item.activityId}`" class="community-record-row">
+              <div class="community-record-copy">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.time }} · {{ item.location }}</p>
+                <p v-if="item.checkedInAt">签到时间：{{ activityTime(item.checkedInAt) }}</p>
+              </div>
+              <span class="ws-badge" :class="item.status !== 'REGISTERED' ? 'is-muted' : item.checkedInAt ? 'is-success' : 'is-info'">{{ item.status !== 'REGISTERED' ? '已取消' : item.checkedInAt ? '已签到' : '已报名 · 未签到' }}</span>
+            </RouterLink>
+            <div v-if="!registrations.length" class="community-list-message"><h3>暂无活动报名</h3><p>报名后可以在这里查看活动时间和地点。</p><RouterLink to="/activities" class="community-text-link">看看近期活动</RouterLink></div>
+          </template>
+        </template>
+        <template v-else>
+          <p class="community-section-description" style="padding: 8px 24px 10px">{{ businessMode ? '收藏保存在当前账号，登录后可读取。' : '收藏仅保存在当前浏览器。' }}</p>
+          <RouterLink v-for="item in favorites" :key="item.id" :to="`/clubs/${item.id}`" class="community-record-row">
+            <span class="community-small-cover" :class="`cover-${item.id}`"><CommunityIcon :name="item.id" /></span>
+            <div class="community-record-copy"><h3>{{ item.name }}</h3><p>{{ item.description }}</p></div>
+            <CommunityIcon name="chevron" />
+          </RouterLink>
+          <div v-if="!favorites.length" class="community-list-message"><h3>暂无收藏社团</h3><p>在社团列表点击收藏图标，稍后再回来看看。</p><RouterLink to="/clubs" class="community-text-link">浏览社团</RouterLink></div>
+        </template>
       </section>
-      <div class="community-profile-menu"><RouterLink v-if="!businessMode || business.user?.role === 'MANAGER'" to="/manage" class="community-help-row"><CommunityIcon name="clubs" /><strong>负责人工作台</strong><CommunityIcon name="chevron" /></RouterLink><RouterLink v-if="businessMode && business.user?.role === 'MANAGER'" to="/manage/activities" class="community-help-row"><CommunityIcon name="calendar" /><strong>管理活动</strong><CommunityIcon name="chevron" /></RouterLink><RouterLink to="/guide" class="community-help-row"><CommunityIcon name="read" /><strong>使用说明</strong><CommunityIcon name="chevron" /></RouterLink></div>
+
+      <div class="community-profile-menu">
+        <RouterLink v-if="!businessMode || business.user?.role === 'MANAGER'" to="/manage" class="community-help-row"><CommunityIcon name="clubs" /><strong>负责人工作台</strong><CommunityIcon name="chevron" /></RouterLink>
+        <RouterLink v-if="businessMode && business.user?.role === 'MANAGER'" to="/manage/activities" class="community-help-row"><CommunityIcon name="calendar" /><strong>管理活动</strong><CommunityIcon name="chevron" /></RouterLink>
+        <RouterLink to="/guide" class="community-help-row"><CommunityIcon name="read" /><strong>使用说明</strong><CommunityIcon name="chevron" /></RouterLink>
+      </div>
       <button v-if="!businessMode" type="button" class="community-prototype-reset community-text-button" @click="modal = 'reset'">重置本浏览器的演示记录</button>
     </template>
   </div>
